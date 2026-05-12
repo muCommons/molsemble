@@ -1,0 +1,148 @@
+# molsemble Backlog
+
+This backlog summarizes planned work. Detailed implementation work should be specified in task files under `planning/tasks/`.
+
+## Alpha roadmap
+
+### Phase 0 - Project-control setup and package skeleton
+
+- Integrate or verify project-control files.
+- Create `src/` package skeleton.
+- Add `pyproject.toml` with Python 3.11+ metadata.
+- Add `README.md` and license files.
+- Add `tests/` and `examples/` directories.
+- Configure pytest and Ruff.
+- Ensure core package import does not import RDKit or ORCA-specific modules.
+
+### Phase 1 - Core records and shared vocabulary
+
+- EntryRecord, SystemRecord, ConformerRecord.
+- WorkflowRecord, StageRecord, JobRecord, AttemptRecord.
+- ProductRecord, ArtifactRecord, ValidationRecord.
+- Status enums and failure categories.
+- Product and artifact vocabulary.
+- ID helpers.
+- Fingerprint helpers.
+
+### Phase 2 - Config loading
+
+- YAML workflow config loader.
+- CSV systems table loader.
+- Validation for required alpha fields.
+- No RDKit-dependent parsing in the generic config layer.
+- Rejection of unsupported alpha input modes.
+- Decide whether pandas is justified for table handling; standard-library CSV remains acceptable.
+
+### Phase 3 - RunStore and registries
+
+- `run.json`, `workflow.json`, `status.json`.
+- `registry/*.jsonl`.
+- Local manifests.
+- Attempt directories.
+- Artifact and product records.
+- Atomic writes and checksums.
+- Single-writer run-directory assumption documented.
+
+### Phase 4 - Backend operation contract and fake backend
+
+- BackendOperation interface/contract.
+- Capability registration for operations implementing existing StageKinds.
+- Backend capability registry.
+- Fake conformer generation.
+- Fake optimization.
+- Fake property calculation.
+- Fake failure/partial-success behavior.
+
+### Phase 5 - Workflow planner, executor, and restart/reuse logic
+
+- Product dependency resolver.
+- Stage expansion over systems/conformers.
+- Execution plan generation.
+- Stage-barrier executor.
+- Strict reuse/invalidation checks.
+- Attempt creation and retry behavior.
+- Fan-out workflows.
+- Ctrl+C/interruption-safe resume semantics.
+
+### Phase 6 - Internal import/export/report operations
+
+- CSV + SMILES input import operation.
+- Computational-result export table.
+- Provenance sidecar export.
+- Run summary report.
+- Failed jobs report.
+
+### Phase 7 - RDKit backend
+
+- Add RDKit as standard alpha chemistry dependency if not already added.
+- Guarded/localized RDKit imports.
+- RDKit SMILES parsing.
+- ETKDG conformer generation.
+- Geometry products.
+- Generation summary artifacts.
+
+### Phase 8 - ORCA parser fixtures and input writer
+
+- ORCA input writer.
+- Minimal native ORCA parser.
+- Parser fixtures for success/failure cases.
+- Artifact expectation checks.
+
+### Phase 9 - ORCA execution backend
+
+- Local subprocess execution.
+- ORCA executable/wrapper support.
+- ORCA opt operation.
+- ORCA SP operation implementing `single_point_calculation`.
+- GBW preservation.
+- Molden generation when requested, including confirmed ORCA utility path/behavior.
+- Optional external ORCA tests.
+
+### Phase 10 - Alpha examples and documentation
+
+- Basic RDKit -> ORCA example.
+- ORCA fan-out example.
+- Fake backend restart example.
+- README and initial docs.
+- Clear warning that alpha exports are computational-product/provenance exports, not descriptor-rich Multiwfn-style exports yet.
+
+### Phase 11 - Alpha hardening
+
+- CLI polish.
+- Error-message hardening.
+- Restart/resume edge cases.
+- Export column stabilization.
+- Documentation review.
+- Test coverage review.
+
+## Early post-alpha
+
+- xTB backend.
+- Basic conformer selection/pruning.
+- Minimal Multiwfn wrapper.
+- ORCA frequencies.
+- `.orcacosmo` generation.
+- SDF input.
+- OpenXYZ input after OpenXYZ spec work.
+
+## Later extensions
+
+- CREST.
+- Gaussian.
+- Psi4.
+- PySCF.
+- Derived/follow-up runs as user-facing feature.
+- Database/DuckDB/SQLite indexing.
+- Native Slurm executor.
+- Advanced validation.
+- Tautomer/stereomer/protonation generation.
+- Metal-complex stereochemistry tools.
+
+## Explicitly deferred
+
+- Reaction networks.
+- Transition-state search.
+- Automatic spin-state discovery.
+- Full COSMO-RS implementation.
+- GUI.
+- Arbitrary legacy QC-output folder import as a core feature.

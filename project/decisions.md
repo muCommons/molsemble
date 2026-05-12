@@ -1,0 +1,300 @@
+# molsemble Decisions
+
+This file records lightweight chronological decisions. Use ADRs in `docs/adr/` for major architectural decisions requiring alternatives and consequences.
+
+## 2026-05-12 - Use Entry instead of ChemicalEntry
+
+Decision:
+Use `Entry` as the user-facing input/dataset grouping object.
+
+Reason:
+The term is shorter, less chemically overcommitted, and compatible with dataset rows and non-classical inputs.
+
+Status:
+Accepted.
+
+## 2026-05-12 - Charge and multiplicity live at System level
+
+Decision:
+A `System` represents a concrete computational chemical state including charge and multiplicity.
+
+Reason:
+Charge and multiplicity jointly define the electronic calculation target.
+
+Status:
+Accepted.
+
+## 2026-05-12 - Workflows are explicit and product-aware
+
+Decision:
+Users define explicit stages and product dependencies. molsemble does not infer complete scientific workflows from final requested descriptors.
+
+Reason:
+Geometry preparation and descriptor meaning are scientifically workflow-dependent.
+
+Status:
+Accepted.
+
+## 2026-05-12 - Support controlled fan-out
+
+Decision:
+A workflow may allow one product, such as an optimized geometry, to feed multiple downstream stages.
+
+Reason:
+Real descriptor workflows often require several SCF/property levels from the same geometry.
+
+Status:
+Accepted.
+
+## 2026-05-12 - Use StageKind above BackendOperation
+
+Decision:
+`StageKind` is an abstract workflow operation implemented by backend operations.
+
+Reason:
+This prevents ORCA, xTB, Gaussian, or other program commands from becoming the top-level workflow model.
+
+Status:
+Accepted.
+
+## 2026-05-12 - Use single_point_calculation for alpha ORCA SP stages
+
+Decision:
+Use `single_point_calculation` as the alpha StageKind for ORCA SP/electronic-structure stages rather than `wavefunction_generation`.
+
+Reason:
+A single-point calculation may produce energy, GBW, Molden, and related artifacts. Calling the whole StageKind wavefunction generation is too narrow and can imply WFN/WFX export semantics that alpha does not promise.
+
+Status:
+Accepted.
+
+## 2026-05-12 - Use filesystem storage with manifests and registries
+
+Decision:
+Alpha uses filesystem run directories, local manifests, and global JSONL registries.
+
+Reason:
+This is inspectable, HPC-friendly, and avoids database complexity in alpha.
+
+Status:
+Accepted.
+
+## 2026-05-12 - Preserve job attempts
+
+Decision:
+Reruns create new attempts instead of overwriting previous job outputs.
+
+Reason:
+Failed QChem jobs often contain diagnostic information and are required for robust provenance.
+
+Status:
+Accepted.
+
+## 2026-05-12 - Product/artifact model is reference-based, not a strict tree
+
+Decision:
+Products and artifacts are modeled through explicit references, scopes, manifests, and registries rather than as a strict directory-containment tree.
+
+Reason:
+Products may be job-, conformer-, ensemble-, system-, entry-, or run-scoped. One product may be backed by several artifacts, and artifact bundles may support several parsed products.
+
+Status:
+Accepted.
+
+## 2026-05-12 - Alpha input is CSV + SMILES
+
+Decision:
+First alpha supports CSV systems tables with SMILES, charge, and multiplicity.
+
+Reason:
+This keeps alpha input narrow and is enough to prove the architecture.
+
+Status:
+Accepted.
+
+## 2026-05-12 - RDKit is a standard alpha dependency
+
+Decision:
+RDKit is part of the standard alpha runtime dependency set.
+
+Reason:
+The primary alpha input path is CSV + SMILES -> RDKit conformer generation. A no-RDKit alpha installation would not support the main documented workflow.
+
+Status:
+Accepted.
+
+## 2026-05-12 - Keep RDKit imports backend-isolated
+
+Decision:
+Although RDKit is a standard alpha dependency, importing `molsemble`, `molsemble.core`, `molsemble.workflow`, or `molsemble.storage` must not import RDKit. RDKit objects must not be stored in backend-neutral records or manifests.
+
+Reason:
+This preserves a clean architecture and keeps future prepared-geometry workflows possible without redesigning core records.
+
+Status:
+Accepted.
+
+## 2026-05-12 - SDF is post-alpha
+
+Decision:
+SDF import is useful but not required for first alpha.
+
+Reason:
+CSV + SMILES is enough to prove the alpha architecture.
+
+Status:
+Accepted.
+
+## 2026-05-12 - General XYZ waits for OpenXYZ
+
+Decision:
+General XYZ input modes are excluded from alpha pending OpenXYZ design.
+
+Reason:
+This avoids introducing ad hoc XYZ metadata conventions before the intended lightweight spec exists.
+
+Status:
+Accepted.
+
+## 2026-05-12 - ORCA alpha uses GBW internally and Molden on request
+
+Decision:
+ORCA alpha preserves GBW as the native ORCA artifact and generates Molden when a wavefunction-like exchange artifact is requested.
+
+Reason:
+Multiwfn can consume Molden, while GBW remains useful for ORCA-native continuation/property jobs.
+
+Status:
+Accepted.
+
+## 2026-05-12 - Native ORCA parser for alpha
+
+Decision:
+Alpha uses a small native molsemble ORCA parser for exact alpha needs rather than making ASE the primary parser dependency.
+
+Reason:
+molsemble needs ORCA job semantics, artifact checks, status mapping, and restart behavior beyond ASE's calculator-oriented parsing. cclib and ORCA OPI may be evaluated later.
+
+Status:
+Accepted.
+
+## 2026-05-12 - Connectivity validation and pruning are post-alpha
+
+Decision:
+Alpha does not include dedicated connectivity validation or molsemble-level pruning.
+
+Reason:
+Both are important but not required to prove the core engine.
+
+Status:
+Accepted.
+
+## 2026-05-12 - Do not require pandas merely because RDKit is required
+
+Decision:
+Pandas is not required in alpha merely because RDKit is required. Pandas may be added later if molsemble table input/export implementation benefits from it.
+
+Reason:
+Dependency decisions should be driven by molsemble functionality, not assumed transitive dependencies. Pandas must not become part of storage identity, registry logic, or core workflow semantics.
+
+Status:
+Accepted.
+
+## 2026-05-12 - Alpha run directories are single-writer
+
+Decision:
+Alpha assumes one molsemble process writes to a run directory at a time.
+
+Reason:
+Concurrent writers require an explicit concurrency or database-backed storage design and should not be introduced implicitly.
+
+Status:
+Accepted.
+
+## 2026-05-12 - Do not implement locking module in alpha architecture
+
+Decision:
+Do not include a dedicated `locking.py` module in the alpha target architecture.
+
+Reason:
+Alpha has a single-writer assumption. Locking suggests a concurrency design that is not yet specified. Interrupted runs should be handled through status, manifests, attempts, and artifact checks.
+
+Status:
+Accepted.
+
+## 2026-05-12 - Alpha exports are computational-product exports, not descriptor-rich exports
+
+Decision:
+First alpha exports structured computational products, statuses, artifact references, and provenance. Descriptor-rich exports become a stronger post-alpha goal once Multiwfn or equivalent postprocessing is added.
+
+Reason:
+The first alpha excludes Multiwfn and most descriptor extraction. Overpromising descriptor-rich output would mislead development and users.
+
+Status:
+Accepted.
+
+## 2026-05-12 - Presets are post-alpha
+
+Decision:
+Workflow presets are post-alpha unless a later explicit task changes this. Alpha workflows should be explicit YAML stage recipes.
+
+Reason:
+Presets are useful user-facing sugar, but implementing them too early can hide workflow semantics before the explicit model is stable.
+
+Status:
+Accepted.
+
+## 2026-05-12 - Python 3.11 or newer
+
+Decision:
+Alpha targets Python 3.11 or newer.
+
+Reason:
+This provides a modern baseline and avoids early compatibility work for older Python versions.
+
+Status:
+Accepted.
+
+## 2026-05-12 - Use Ruff as initial style tool
+
+Decision:
+Use Ruff as the initial lint/style tool instead of flake8.
+
+Reason:
+Ruff is fast, modern, and can centralize lint/style configuration in `pyproject.toml`.
+
+Status:
+Accepted.
+
+## 2026-05-12 - LGPL-3.0-or-later license
+
+Decision:
+molsemble is intended to use LGPL-3.0-or-later.
+
+Reason:
+The project is scientific infrastructure. LGPL keeps the library itself open while remaining usable in broader workflows.
+
+Status:
+Accepted.
+
+## 2026-05-12 - Include GPL and LGPL license texts
+
+Decision:
+Keep `COPYING` with GPL-3.0 text and `COPYING.LESSER` with LGPL-3.0 text alongside `LICENSE.md`.
+
+Reason:
+LGPL-3.0 is a supplement to GPL-3.0, so redistributions should keep both canonical texts available.
+
+Status:
+Accepted.
+
+## 2026-05-12 - Use task branches and Conventional Commit-style squash messages
+
+Decision:
+Development should normally use one task branch per task and merge reviewed task branches with a single squash commit when practical. Final commit messages should follow Conventional Commit style.
+
+Reason:
+The project is developed with AI assistance, where branch history may contain exploratory edits. Squash commits keep `main` readable and map commits to task-level units of work. Conventional Commit-style messages make history easier to scan by subsystem and change type.
+
+Status:
+Accepted.

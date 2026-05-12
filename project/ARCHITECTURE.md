@@ -1,0 +1,418 @@
+# molsemble Architecture
+
+This document records the planned implementation architecture for molsemble. It should be updated through explicit decisions and ADRs when the architecture changes.
+
+## 1. Architecture stance
+
+molsemble should be organized around workflow semantics and backend-neutral records, not around ORCA, RDKit, or any other single program.
+
+The main flow is:
+
+```text
+Workflow config
+  -> validated Workflow
+  -> execution plan
+  -> Jobs and Attempts
+  -> Products and Artifacts
+  -> manifests and registries
+  -> exports and reports
+```
+
+Core contracts should be implemented before chemistry-specific backends dominate the codebase.
+
+## 2. Proposed package layout
+
+```text
+src/molsemble/
+  __init__.py
+
+  cli/
+    __init__.py
+    main.py
+
+  config/
+    __init__.py
+    loader.py
+    workflow_config.py
+    systems_table.py
+    # presets.py  # post-alpha, do not create in alpha unless explicitly tasked
+
+  core/
+    __init__.py
+    ids.py
+    models.py
+    products.py
+    statuses.py
+    fingerprints.py
+    validation_records.py
+
+  workflow/
+    __init__.py
+    stage_kinds.py
+    workflow.py
+    planner.py
+    executor.py
+    dependencies.py
+    reuse.py
+
+  storage/
+    __init__.py
+    run_store.py
+    layout.py
+    manifests.py
+    registry.py
+    artifacts.py
+    atomic.py
+
+  backends/
+    __init__.py
+    base.py
+    registry.py
+
+    internal/
+      __init__.py
+      input_import.py
+      export.py
+      report.py
+      validation.py
+
+    fake/
+      __init__.py
+      backend.py
+
+    rdkit/
+      __init__.py
+      conformers.py
+      io.py
+
+    orca/
+      __init__.py
+      backend.py
+      input_writer.py
+      runner.py
+      parser.py
+      products.py
+      environment.py
+
+  execution/
+    __init__.py
+    local.py
+    process.py
+    resources.py
+
+  export/
+    __init__.py
+    tables.py
+    provenance.py
+    reports.py
+
+  errors.py
+  logging_utils.py
+```
+
+This layout is a target architecture, not a command to create every module in the first setup task.
+
+## 3. Dependency stance
+
+Target Python version for alpha is Python 3.11 or newer.
+
+Alpha should keep dependencies deliberate, not necessarily minimal at all costs.
+
+Candidate runtime dependencies:
+
+- RDKit as the standard alpha chemistry dependency, because CSV + SMILES -> RDKit conformers is the primary alpha path;
+- PyYAML for workflow configuration;
+- Pydantic v2 for config/manifests/records if Phase 1 confirms that strict validation and serialization benefits outweigh coupling and dependency cost.
+
+Possible phase-specific or optional dependencies:
+
+- pandas if molsemble table I/O/export functionality justifies it;
+- Click or Typer when CLI implementation starts.
+
+Important distinction:
+
+- RDKit is part of the standard alpha installation by the first alpha release, but imports must be localized to RDKit-specific modules and tests.
+- Importing `molsemble`, `molsemble.core`, `molsemble.workflow`, or `molsemble.storage` must not import RDKit.
+- Core records must not contain RDKit molecule objects.
+- Pandas should not be added merely because RDKit is present or assumed to provide it transitively. If pandas is used, it should serve user-facing table handling, not storage identity or core workflow semantics.
+
+If Pydantic is used, it should not become a hidden ORM or workflow engine. Core orchestration logic should remain independent of Pydantic-specific behavior.
+
+No database dependency is required in alpha.
+
+No external QChem program is a Python package dependency. ORCA, xTB, Multiwfn, Gaussian, CREST, and similar tools are configured as external executables or wrapper scripts.
+
+## 4. Core layer
+
+The `core/` package defines backend-neutral records and shared vocabulary.
+
+Responsibilities:
+
+- Entry/System/Conformer records;
+- Workflow/Stage/Job/Attempt records;
+- Product/Artifact/Validation records;
+- status enums and failure categories;
+- product types and artifact types;
+- ID generation helpers;
+- fingerprint helpers.
+
+Core records should be serializable and backend-neutral. For example, `SystemRecord` should not store an RDKit molecule object.
+
+Importing `molsemble` or `molsemble.core` should not import backend-heavy libraries such as RDKit.
+
+## 5. Config layer
+
+The `config/` package handles user-facing input.
+
+Responsibilities:
+
+- load and validate YAML workflow configs;
+- load and validate CSV systems tables;
+- reject unsupported alpha input modes;
+- keep presets post-alpha unless an explicit task adds them later.
+
+Alpha supports CSV + SMILES. SDF, XYZ, and OpenXYZ are post-alpha.
+
+Config loading should validate table shape, required columns, simple data types, and duplicate IDs. Chemical parseability of SMILES belongs to the RDKit backend or an explicit RDKit preflight operation, not to generic table loading.
+
+## 6. Workflow layer
+
+The `workflow/` package is the core orchestration layer.
+
+Responsibilities:
+
+- define and validate StageKinds;
+- resolve product dependencies;
+- validate backend capabilities;
+- create execution plans;
+- expand stages over systems/conformers;
+- decide reuse/invalidation;
+- coordinate execution;
+- propagate statuses and blocking behavior.
+
+The workflow layer must not contain ORCA-specific or RDKit-specific logic.
+
+Alpha execution can use stage-barrier execution. Advanced scheduling is post-alpha.
+
+## 7. Storage layer
+
+The `storage/` package owns the filesystem run directory.
+
+Responsibilities:
+
+- create/open run directories;
+- write/read `run.json`, `workflow.json`, and `status.json`;
+- write/read JSONL registries;
+- create entity/job/attempt directories;
+- register artifacts and products;
+- compute and check artifact checksums;
+- provide safe/atomic file writes;
+- record incomplete/interrupted attempt states.
+
+Backends should not invent global paths. They should receive an attempt context and write only in controlled directories unless explicit scratch handling is added.
+
+The run store should include a storage schema version from the first implementation.
+
+Alpha assumes a single writer for a run directory. A concurrency/locking mechanism is not part of the alpha architecture unless a later design decision adds it.
+
+## 8. Backend layer
+
+The `backends/` package defines backend operation contracts and built-in backend operations.
+
+A BackendOperation declares:
+
+- backend name;
+- operation name;
+- StageKind;
+- consumed product types;
+- produced product types;
+- required settings;
+- fingerprint-relevant settings;
+- execution-only settings;
+- expected artifacts;
+- status/error mapping.
+
+Alpha built-in backend groups:
+
+- internal operations;
+- fake backend;
+- RDKit backend;
+- ORCA backend.
+
+Backends own tool-specific input preparation, execution, completion checks, artifact discovery, parsing, and error mapping. They do not own global workflow policy.
+
+## 9. Internal backend
+
+The internal backend implements molsemble-native operations such as:
+
+- CSV + SMILES input import;
+- basic validation records;
+- export table generation;
+- run reports.
+
+Workflow validation belongs primarily to the workflow/config layers, not to an internal backend operation.
+
+Internal operations should use the same Product/Artifact/Status machinery where appropriate.
+
+## 10. Fake backend
+
+The fake backend is required for testing architecture.
+
+It should provide deterministic operations such as:
+
+- fake conformer generation;
+- fake optimization;
+- fake property calculation;
+- fake failure;
+- fake partial success.
+
+The fake backend should prove that new BackendOperations for existing StageKinds can be added without modifying the workflow engine. Adding a genuinely new StageKind is allowed only through an explicit registry/design change, because some StageKinds require new expansion or dependency semantics.
+
+## 11. RDKit backend
+
+The RDKit backend is the first Python-library chemistry backend.
+
+Alpha operation:
+
+- `rdkit.etkdg`
+
+Consumes:
+
+- System record with SMILES;
+- RDKit conformer generation settings.
+
+Produces:
+
+- Conformer records;
+- geometry products;
+- generation summary.
+
+RDKit should not own CSV parsing. CSV parsing belongs to config/internal import.
+
+RDKit imports should be localized to RDKit backend modules and tests.
+
+## 12. ORCA backend
+
+The ORCA backend is the first external CLI QC backend.
+
+Suggested modules:
+
+- `input_writer.py`: create ORCA input files;
+- `runner.py`: local subprocess execution;
+- `parser.py`: minimal native ORCA parsing;
+- `environment.py`: executable/wrapper handling and version checks;
+- `products.py`: ORCA-specific product helpers;
+- `backend.py`: operation definitions.
+
+Alpha ORCA operations:
+
+- `orca.opt` implementing `geometry_optimization`;
+- `orca.sp` implementing `single_point_calculation`.
+
+`orca.opt` produces optimized geometry, final energy, raw output bundle, and GBW artifact if produced.
+
+`orca.sp` produces single-point energy, GBW artifact, Molden artifact when requested, optional electronic-structure artifact bundle metadata, and raw output bundle. Molden generation may require an ORCA conversion utility such as `orca_2mkl`; this belongs to ORCA backend implementation details and must be recorded as provenance.
+
+No ASE parser dependency should be used as the primary ORCA parser. Alpha should use a small native parser for exact alpha needs. cclib and ORCA OPI may be evaluated later.
+
+## 13. Execution layer
+
+Alpha execution is local only.
+
+The execution layer should provide helpers for:
+
+- local subprocess calls;
+- command recording;
+- working directory control;
+- stdout/stderr capture;
+- exit code capture;
+- start/end timestamps;
+- basic resource metadata.
+
+External commands should be executed from argument lists without `shell=True` by default. Wrapper scripts are acceptable executable paths, but molsemble should not construct shell command strings for normal backend execution.
+
+Native Slurm execution is post-alpha. Users can run molsemble inside a Slurm script.
+
+## 14. Export/report layer
+
+The export layer consumes product and artifact registries, not raw backend files directly.
+
+Alpha exports:
+
+- `exports/results.csv` or an equivalent first-alpha result table;
+- `exports/results.provenance.jsonl`;
+- `reports/run_summary.json`;
+- `reports/failed_jobs.csv`.
+
+The exact filenames may be finalized during export implementation. Alpha exports are computational-result/provenance exports, not yet descriptor-rich Multiwfn-style exports.
+
+Exports are user-facing views, not authoritative storage.
+
+## 15. CLI and Python API
+
+The CLI should be a thin wrapper around the internal Python API.
+
+Likely alpha CLI:
+
+```text
+molsemble run workflow.yml --systems systems.csv
+```
+
+Possibly:
+
+```text
+molsemble validate workflow.yml --systems systems.csv
+```
+
+The Python API should construct the same internal workflow objects as YAML. There should not be separate notebook and CLI execution architectures.
+
+## 16. Testing architecture
+
+Testing should mirror the architecture.
+
+Normal tests should cover:
+
+- core records;
+- config loading;
+- workflow planning;
+- fake backend execution;
+- storage/manifests/registries;
+- restart/reuse/invalidation;
+- status layering;
+- exports;
+- ORCA parser fixtures.
+
+Normal CI must not require ORCA or other external QChem programs.
+
+External tests should be marked explicitly, for example `external_orca`.
+
+The fake backend is required to test the workflow engine without real QC software.
+
+## 17. Architecture anti-patterns
+
+Avoid:
+
+- ORCA-specific assumptions in the workflow engine;
+- RDKit-specific assumptions in the input model or core records;
+- RDKit or other backend imports at package import time;
+- product identity encoded only in path names;
+- backend-owned global workflow logic;
+- parser failure treated as execution failure;
+- export logic reading raw ORCA files directly;
+- CLI becoming the main orchestration layer;
+- premature plugin system;
+- native Slurm abstraction in alpha;
+- adding new dependencies without a project decision and tests;
+- adding target modules before a task actually needs them.
+
+## 18. Architecture acceptance criteria
+
+Architecture v0.1 is acceptable if it can support:
+
+- CSV + SMILES -> RDKit conformers -> ORCA opt -> ORCA SP/Molden -> export;
+- one optimized geometry feeding multiple ORCA SP stages;
+- Ctrl+C/interrupted run followed by safe resume;
+- failed ORCA job rerun creating `attempt_002`;
+- changed ORCA method invalidating affected products;
+- fake backend operation for an existing StageKind added without workflow-engine changes;
+- future xTB and Multiwfn backends fitting the same BackendOperation contract.
