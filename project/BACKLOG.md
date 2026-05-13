@@ -7,6 +7,7 @@ This backlog summarizes planned work. Detailed implementation work should be spe
 ### Phase 0 - Project-control setup and package skeleton
 
 - Integrate or verify project-control files.
+- Finalize branch, merge, AI Git-operation, project-control update, and context-lifecycle policies.
 - Create `src/` package skeleton.
 - Add `pyproject.toml` with Python 3.11+ metadata.
 - Add `README.md` and license files.

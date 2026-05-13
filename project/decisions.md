@@ -2,6 +2,15 @@
 
 This file records lightweight chronological decisions. Use ADRs in `docs/adr/` for major architectural decisions requiring alternatives and consequences.
 
+Decision statuses:
+
+- `Accepted`: current decision.
+- `Incorporated`: decision has been absorbed into active docs or code and is not usually reread.
+- `Superseded`: decision is no longer current and should be followed only through the superseding decision.
+- `Archived`: decision is historical context and should not be read by default during normal implementation.
+
+Important current knowledge from decisions should be reflected in active project-control files. Archived or superseded decisions are historical context.
+
 ## 2026-05-12 - Use Entry instead of ChemicalEntry
 
 Decision:
@@ -291,10 +300,43 @@ Accepted.
 ## 2026-05-12 - Use task branches and Conventional Commit-style squash messages
 
 Decision:
-Development should normally use one task branch per task and merge reviewed task branches with a single squash commit when practical. Final commit messages should follow Conventional Commit style.
+Development should normally use one task branch per task. Reviewed task branches should normally be squash-merged as one task-level commit when practical. Final commit messages should follow Conventional Commit style.
 
 Reason:
-The project is developed with AI assistance, where branch history may contain exploratory edits. Squash commits keep `main` readable and map commits to task-level units of work. Conventional Commit-style messages make history easier to scan by subsystem and change type.
+The project is developed with AI assistance, where branch history may contain exploratory edits. Squash commits keep integration history readable and map commits to task-level units of work. Conventional Commit-style messages make history easier to scan by subsystem and change type.
+
+Status:
+Accepted.
+
+## 2026-05-13 - Use main as stable branch and dev as integration branch
+
+Decision:
+`main` is the last stable or approved branch. `dev` is the main development integration branch. Task branches normally start from `dev` and are merged back into `dev`. Promotion from `dev` to `main` is performed manually through a GitHub pull request and release gate.
+
+Reason:
+This separates stable project history from active AI-assisted implementation work while preserving task-level commits on the development branch. It also keeps future public releases and approved alpha states easy to identify.
+
+Status:
+Accepted.
+
+## 2026-05-13 - Require explicit user command for Git history and publication operations
+
+Decision:
+AI assistants may inspect Git state and prepare requested file changes, but they must not merge, squash, rebase, reset, rewrite history, force-push, tag, release, push branches, work directly on `main`, or open/close/merge pull requests unless the user gives an explicit direct command for that operation.
+
+Reason:
+AI-assisted work may involve exploratory edits. Git history, branch promotion, tags, releases, and pull requests are repository-control operations that should remain under direct user authorization.
+
+Status:
+Accepted.
+
+## 2026-05-13 - Separate active project context from historical development context
+
+Decision:
+Active project context consists of `AGENTS.md`, core project docs, `project/STATUS.md`, `project/BACKLOG.md`, and the active task file. Completed tasks, completed sessions, archived decisions, superseded ADRs, and old milestone notes are historical context and should not be read by default during normal implementation. Important current knowledge must be promoted into active project-control files before historical files are archived.
+
+Reason:
+Keeping all historical AI-development material in default context would waste model context and may reintroduce outdated instructions. Keeping the material as historical context preserves auditability and process-analysis value without polluting normal implementation.
 
 Status:
 Accepted.

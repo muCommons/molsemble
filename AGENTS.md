@@ -10,31 +10,43 @@ The first alpha focuses on CSV + SMILES input, RDKit conformer generation, ORCA 
 
 ## Required working mode
 
-Before implementation work, read:
+Before implementation work, read the active project context:
 
 1. `project/PROJECT.md`
 2. `project/DESIGN.md`
 3. `project/ARCHITECTURE.md`
 4. `project/STATUS.md`
 5. `project/BACKLOG.md`
+6. the active task file in `planning/tasks/`, when one exists
 
 Work from explicit task files in `planning/tasks/`. `project/BACKLOG.md` is planning context, not authorization to implement broad work.
+
+Do not read historical context by default. Completed tasks, completed sessions, archived decisions, superseded ADRs, and old milestone notes are historical context. Read them only when the active task references them, when investigating a specific past decision, or when the user asks for project-history or process analysis.
 
 Do not silently change project scope, design semantics, architecture, alpha boundaries, or dependency policy. If a design or architecture change is needed, stop the current implementation path, update the appropriate project document, and record the decision in `project/decisions.md`. Use ADRs for large architectural choices.
 
 Respect each task's Scope and Non-scope sections. Do not implement adjacent features merely because they are convenient.
 
-
 ## Task, branch, and commit discipline
 
-Development should proceed task by task. The default workflow is:
+Development should proceed task by task. The default branch model is:
+
+- `main` is the last stable or approved branch.
+- `dev` is the main development integration branch.
+- task branches normally start from `dev` and are named `task-XXX-short-slug`.
+- reviewed task branches are normally squash-merged into `dev` as one task-level commit.
+- promotion from `dev` to `main` is done manually through a GitHub pull request and release gate.
+
+The default task workflow is:
 
 1. Select or create a task file in `planning/tasks/`.
-2. Create a task-scoped branch named `task-XXX-short-slug`.
-3. Implement only the active task.
-4. Run the task's required validation commands.
-5. Update `project/STATUS.md` and task completion notes when appropriate.
-6. Merge the reviewed task branch into `main` as one squash commit when practical.
+2. Verify the current branch and base branch before changing files.
+3. Create a task-scoped branch from `dev`, unless the user explicitly chooses a different branch workflow.
+4. Implement only the active task.
+5. Run the task's required validation commands.
+6. Update `project/STATUS.md`, the active task file, and other relevant project-control files when appropriate.
+7. Suggest a final task-level commit message.
+8. Merge, squash, tag, release, push, or open pull requests only after explicit user instruction.
 
 The preferred final commit style is Conventional Commits:
 
@@ -67,7 +79,75 @@ Common types:
 
 The summary should be imperative and should complete the phrase `This commit will ...`. Prefer `feat(core): add product records`, not `feat(core): adds product records`.
 
-AI assistants should not rewrite Git history, squash commits, or create final commits unless explicitly asked. If not committing directly, they should include a suggested final squash commit message in the completion summary.
+AI assistants should not rewrite Git history, squash commits, create final commits, merge branches, rebase branches, reset branches, create tags, create releases, push branches, or create/close pull requests unless explicitly asked. If not committing directly, they should include a suggested final commit message in the completion summary.
+
+## Git-operation authorization
+
+AI assistants may inspect Git state with read-only commands such as `git status`, `git diff`, `git log`, and `git branch` when useful. They may also prepare file changes requested by the user.
+
+AI assistants must not do any of the following without an explicit direct user command for that operation:
+
+- work directly on `main`;
+- merge a task branch into `dev`;
+- promote `dev` to `main`;
+- squash commits;
+- rebase branches;
+- reset branches;
+- rewrite history;
+- force-push;
+- create or delete tags;
+- create releases;
+- push branches;
+- open, close, or merge pull requests.
+
+If the repository is on `main` and implementation work is requested, stop before changing implementation files unless the user explicitly authorizes work on `main`. The normal recommendation should be to start from `dev` and use a task branch.
+
+## Project-control update policy
+
+During implementation, update the smallest project-control surface that accurately reflects the change. Do not let implementation diverge silently from project-control docs.
+
+Required updates:
+
+- Update the active task file when task status, scope, validation results, completion notes, or known limitations change.
+- Update `project/STATUS.md` at the end of each completed task, and earlier if the repository enters a blocked or partially completed state.
+- Update `planning/sessions/` notes for substantial AI-assisted sessions, especially when work is paused, transferred between chats or agents, or left incomplete.
+- Update `project/BACKLOG.md` only when roadmap order, planned phases, or follow-up work changes.
+- Update `project/PROJECT.md` only when project purpose, scope, alpha boundary, target users, or license stance changes.
+- Update `project/DESIGN.md` when accepted conceptual semantics change.
+- Update `project/ARCHITECTURE.md` when module layout, component boundaries, storage architecture, backend contracts, or execution architecture change.
+- Update `project/decisions.md` for lightweight accepted decisions.
+- Add or update an ADR for major decisions with meaningful alternatives or long-term consequences.
+- Update README or user docs only for user-facing behavior that exists now, not for planned behavior.
+
+If implementation reveals that project-control docs are wrong, record the design, architecture, dependency, or governance change before continuing the affected implementation path.
+
+## Context lifecycle and archiving policy
+
+Project-control files are divided into active context and historical context.
+
+Active context normally includes:
+
+- `AGENTS.md`;
+- `project/PROJECT.md`;
+- `project/DESIGN.md`;
+- `project/ARCHITECTURE.md`;
+- `project/STATUS.md`;
+- `project/BACKLOG.md`;
+- the active task file.
+
+Historical context includes:
+
+- completed task files;
+- completed session notes;
+- archived decisions;
+- superseded ADRs;
+- old milestone notes.
+
+Historical files should not be read by default during normal implementation. Read them only when explicitly referenced by active context, needed to investigate a specific past decision, or requested by the user.
+
+Important current knowledge must be promoted from sessions, completed tasks, and archived decisions into authoritative active files before those historical files are archived. Archived files must not be treated as current instructions unless explicitly reactivated by a task or user command.
+
+`project/STATUS.md` should describe the current repository state, not become a chronological development log. Completed session notes and completed task files may be archived after their important current information has been promoted.
 
 ## Current development phase
 
@@ -168,5 +248,6 @@ A task is not complete unless:
 - Required tests were added or updated.
 - Relevant project docs were updated if behavior changed.
 - `project/STATUS.md` reflects the new repository state.
-- Any design/architecture/dependency changes were recorded in `project/decisions.md` or an ADR.
+- Any design/architecture/dependency/governance changes were recorded in `project/decisions.md` or an ADR.
+- Important current knowledge from sessions or completed task notes was promoted into active project-control files.
 - No planned/future functionality is presented as implemented.

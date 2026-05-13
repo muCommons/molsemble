@@ -26,12 +26,30 @@ List relevant sections from:
 
 List what must already be true before starting this task.
 
-## Branch
+## Branch context
 
 Suggested branch name:
 
 ```text
 task-XXX-short-slug
+```
+
+Base branch:
+
+```text
+dev
+```
+
+Target branch:
+
+```text
+dev
+```
+
+Merge policy:
+
+```text
+Squash merge to dev only after explicit user command.
 ```
 
 ## Scope
@@ -102,7 +120,13 @@ List design risks, external-tool caveats, or edge cases.
 
 ## Change-control notes
 
-State whether this task is allowed to change design/architecture docs. If yes, list required decision-log or ADR updates.
+State whether this task is allowed to change design/architecture/governance docs. If yes, list required decision-log or ADR updates.
+
+## Context promotion and archive notes
+
+State what current knowledge, if any, must be promoted to active project-control files before this task is completed or archived.
+
+Completed or superseded task files are historical context. They should not be treated as current instructions unless reactivated by a later task or explicit user command.
 
 ## Completion notes
 
@@ -113,6 +137,7 @@ Fill after implementation. Include:
 - tests/lint commands run and results;
 - deviations from scope, if any;
 - project-control files updated;
+- current knowledge promoted to active docs;
 - known limitations;
 - follow-up work;
 - suggested final squash commit.

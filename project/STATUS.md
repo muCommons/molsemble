@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Pre-implementation / project setup.
+Pre-implementation / project-control setup.
 
 ## Design state
 
@@ -20,26 +20,38 @@ Accepted design areas:
 - dependency stance;
 - testing strategy;
 - documentation strategy;
-- architecture v0.1.
+- architecture v0.1;
+- branch, merge, and AI Git-operation governance;
+- active versus historical context lifecycle.
 
 ## Implementation state
 
 No package implementation has started. The project-control documents exist as the current starting package.
 
+The governance layer now specifies:
+
+- `main` as the last stable or approved branch;
+- `dev` as the main development integration branch;
+- task branches normally starting from `dev` and merging back to `dev`;
+- explicit user authorization for merge, squash, rebase, tag, release, push, and pull-request operations;
+- active versus historical context rules for tasks, sessions, decisions, and ADRs;
+- project-control update expectations during implementation.
+
 ## Current focus
 
-Review and stabilize the project-control layer before TASK-001 implementation.
+Proceed to TASK-001 package skeleton implementation after applying the project-control governance updates.
 
 ## Next planned work
 
-1. Integrate or verify project-control files.
-2. Create package skeleton.
-3. Configure pytest and Ruff.
-4. Begin Phase 1: core records and shared vocabulary.
+1. Create package skeleton.
+2. Configure pytest and Ruff.
+3. Add minimal import test.
+4. Verify project-control files against TASK-001 acceptance criteria.
+5. Begin Phase 1: core records and shared vocabulary.
 
 ## Known blockers
 
-None for project-control setup.
+None for project-control setup or TASK-001 package skeleton work.
 
 ## Important alpha requirements
 
@@ -49,6 +61,9 @@ None for project-control setup.
 - Restart/resume after interruption or partial failure is mandatory.
 - Fake backend tests are mandatory for engine validation.
 - Alpha run directories assume one writer process at a time.
+- Task work normally starts from `dev` and uses task-scoped branches.
+- AI agents must not perform Git history, publication, or branch-promotion operations without explicit user command.
+- Historical task/session/decision/ADR context is not default implementation context.
 
 ## Important alpha exclusions
 

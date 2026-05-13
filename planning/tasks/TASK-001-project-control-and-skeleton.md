@@ -25,18 +25,39 @@ The molsemble design has been stabilized enough to begin controlled implementati
 ## Preconditions
 
 - The revised project-control package has been reviewed.
+- Branch policy is accepted: task branches normally start from `dev` and merge back to `dev`.
+- AI Git-operation authorization rules are accepted.
+- Active versus historical context lifecycle policy is accepted.
 - LGPL-3.0-or-later license choice is accepted.
 - Python 3.11+ target is accepted.
 - Ruff is accepted as the initial style tool.
 - RDKit is accepted as a standard alpha dependency, but not as a top-level import.
 - No code implementation task has started yet.
 
-## Branch
+## Branch context
 
 Suggested branch name:
 
 ```text
 task-001-project-skeleton
+```
+
+Base branch:
+
+```text
+dev
+```
+
+Target branch:
+
+```text
+dev
+```
+
+Merge policy:
+
+```text
+Squash merge to dev only after explicit user command.
 ```
 
 ## Scope
@@ -105,6 +126,14 @@ COPYING.LESSER
 
 Project-control files are listed in Scope.
 
+Governance checks for this task include:
+
+- branch and merge policy;
+- AI Git-operation authorization;
+- project-control update policy;
+- active versus historical context lifecycle;
+- session/task/decision/ADR archive guidance.
+
 ## Architecture constraints
 
 - Use a `src/` layout.
@@ -122,6 +151,7 @@ Project-control files are listed in Scope.
 - pytest runs.
 - Ruff runs.
 - Project-control files exist.
+- Branch, merge, Git-operation authorization, update, and context-lifecycle policies are consistent across project-control files.
 - `project/STATUS.md` reflects the repository state.
 - No chemistry workflow functionality is implemented.
 
@@ -156,7 +186,11 @@ Avoid accidentally making RDKit or any QChem backend a package-import requiremen
 
 ## Change-control notes
 
-This task may update `project/STATUS.md` and minor wording in project-control docs. It should not change the accepted design or architecture without adding a decision record.
+This task may update project-control governance wording, including branch policy, AI Git-operation authorization, context lifecycle, and archive guidance. It should not change the accepted scientific design or software architecture without adding a decision record or ADR.
+
+## Context promotion and archive notes
+
+Important current governance rules discovered during this task must be promoted into active project-control files. Completed task/session notes are historical context and should not be treated as current instructions unless reactivated by a later task or explicit user command.
 
 ## Completion notes
 
@@ -166,4 +200,5 @@ To be filled after implementation. Include:
 - files changed;
 - validation commands run and results;
 - any deviations from scope;
+- current knowledge promoted to active docs;
 - final suggested squash commit.

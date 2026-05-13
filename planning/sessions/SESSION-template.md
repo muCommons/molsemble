@@ -4,13 +4,24 @@
 
 Reference the task file, if any.
 
+## Branch context
+
+- Branch:
+- Base branch:
+- Target branch:
+- Merge policy:
+
 ## Starting context
 
 Summarize repository state before work began.
 
 ## Required pre-read completed
 
-List docs reviewed before changes.
+List active docs reviewed before changes.
+
+## Historical context read
+
+List completed tasks, completed sessions, archived decisions, or superseded ADRs read during this session. If none, write `None`.
 
 ## Actions taken
 
@@ -40,6 +51,10 @@ List backlog/task updates.
 
 State whether `project/STATUS.md` was updated.
 
+## Context promoted to active docs
+
+List current knowledge promoted from this session into active project-control files.
+
 ## Suggested final commit
 
 ```text
@@ -49,8 +64,15 @@ type(optional-scope): imperative summary
 ## Merge notes
 
 - Branch:
+- Base branch:
+- Target branch:
 - Squash merge recommended: yes/no
+- Explicit user merge command received: yes/no
 - Reason if not squashing:
+
+## Archive status
+
+Active / Historical / Archived
 
 ## Next recommended session
 

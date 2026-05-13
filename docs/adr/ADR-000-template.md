@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed / Accepted / Superseded
+Proposed / Accepted / Superseded / Deprecated / Rejected
 
 ## Date
 
@@ -35,6 +35,10 @@ Describe tests required by this decision.
 ## Documentation implications
 
 Describe docs or project-control files that must be updated.
+
+## Historical-context notes
+
+State whether this ADR supersedes an earlier ADR or decision. If this ADR is later superseded, deprecated, or rejected, it becomes historical context and should not be treated as current instructions unless reactivated by a task or explicit user command.
 
 ## Follow-up work
 

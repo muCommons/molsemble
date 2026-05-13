@@ -2,8 +2,25 @@
 
 This directory contains notes from substantial AI-assisted development sessions.
 
-Session notes are intended to preserve context across long-running work: what was inspected, what was changed, which commands were run, what decisions were made, and what remains unfinished.
+Session notes preserve handoff context across long-running work: what was inspected, what was changed, which commands were run, what decisions were made, and what remains unfinished.
+
+Session notes are not authoritative project documentation. Important current conclusions from a session must be promoted into the active task file, `project/STATUS.md`, `project/DESIGN.md`, `project/ARCHITECTURE.md`, `project/decisions.md`, an ADR, or another active project-control file as appropriate.
 
 Use `SESSION-template.md` for new session notes.
 
-Session notes may include suggested final commit messages and merge notes, but AI assistants should not rewrite history or squash commits unless explicitly asked.
+Create or update a session note when:
+
+- implementation spans a long chat or work session;
+- work is paused before the task is complete;
+- work is transferred between chats or agents;
+- multiple files are changed and future handoff context may be useful;
+- validation commands were run and results should be preserved;
+- blockers, deviations, or follow-up tasks were discovered.
+
+For trivial tasks completed in one pass, the task completion notes may be enough.
+
+Use one primary active session note per active task branch when practical. Separate session notes may be used for distinct agents, distinct work periods, or explicit process-analysis experiments.
+
+Session notes may include suggested final commit messages and merge notes, but AI assistants must not merge, squash, rebase, tag, release, push, or open pull requests unless explicitly asked.
+
+Completed session notes are historical context. Do not read them by default during normal implementation. Read them only when continuing the same task, investigating a specific past change, or doing explicit process analysis.
