@@ -6,10 +6,11 @@ Reference the task file, if any.
 
 ## Branch context
 
+- Implementation mode:
 - Branch:
 - Base branch:
 - Target branch:
-- Merge policy:
+- Integration policy:
 
 ## Starting context
 
@@ -58,8 +59,8 @@ List current knowledge promoted from this session into active project-control fi
 ## Process lessons for future tasks
 
 List reusable lessons that should improve future task specifications, tests,
-validation commands, review criteria, or AI-assisted development workflow. State
-where they were promoted, or write `None`.
+validation commands, review criteria, artifact/archive hygiene, or AI-assisted
+development workflow. State where they were promoted, or write `None`.
 
 ## Suggested final commit
 

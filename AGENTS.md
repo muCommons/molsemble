@@ -48,6 +48,13 @@ The default task workflow is:
 7. Suggest a final task-level commit message.
 8. Merge, squash, tag, release, push, or open pull requests only after explicit user instruction.
 
+During private solo pre-alpha development, the user may explicitly choose a
+chat-led direct-to-`dev` workflow for small or architecture-forming tasks. In
+that mode, keep the same task discipline, but treat the final integration as
+one atomic user-made commit on `dev` or an amend to that task commit. Do not
+use direct-to-`dev` mode for `main`, public release promotion, or multi-agent
+work unless the user explicitly updates the workflow.
+
 The preferred final commit style is Conventional Commits:
 
 ```text
@@ -120,6 +127,11 @@ Required updates:
 - Update README or user docs only for user-facing behavior that exists now, not for planned behavior.
 
 If implementation reveals that project-control docs are wrong, record the design, architecture, dependency, or governance change before continuing the affected implementation path.
+
+When producing user-facing archives or patch bundles, exclude generated caches
+and local execution artifacts such as `__pycache__/`, `.pytest_cache/`,
+`.ruff_cache/`, build outputs, virtual environments, and local run directories.
+Prefer building archives from tracked or explicitly selected files.
 
 ## Task completion and process lessons
 

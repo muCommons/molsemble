@@ -6,6 +6,11 @@ Session notes preserve handoff context across long-running work: what was inspec
 
 Session notes are not authoritative project documentation. Important current conclusions from a session must be promoted into the active task file, `project/STATUS.md`, `project/DESIGN.md`, `project/ARCHITECTURE.md`, `project/decisions.md`, an ADR, or another active project-control file as appropriate.
 
+When a session produces user-facing archives or patch bundles, record whether
+generated caches and local artifacts were excluded. Archives should not include
+`__pycache__/`, `.pytest_cache/`, `.ruff_cache/`, build outputs, virtual
+environments, or local run directories.
+
 Use `SESSION-template.md` for new session notes.
 
 Create or update a session note when:
@@ -19,7 +24,7 @@ Create or update a session note when:
 
 For trivial tasks completed in one pass, the task completion notes may be enough.
 
-Use one primary active session note per active task branch when practical. Separate session notes may be used for distinct agents, distinct work periods, or explicit process-analysis experiments.
+Use one primary active session note per active task branch when practical. In explicit direct-to-`dev` mode, use one primary session note per active task. Separate session notes may be used for distinct agents, distinct work periods, or explicit process-analysis experiments.
 
 Session notes may include suggested final commit messages and merge notes, but AI assistants must not merge, squash, rebase, tag, release, push, or open pull requests unless explicitly asked.
 

@@ -16,7 +16,14 @@ Default branch policy:
 - promotion from `dev` to `main` is handled manually through a GitHub pull request;
 - AI assistants must not merge, squash, rebase, tag, release, push, or open pull requests unless explicitly instructed.
 
-Tasks should include a suggested final Conventional Commit-style message for the task-level squash commit.
+During private solo pre-alpha development, the user may explicitly choose a
+direct-to-`dev` mode for small chat-led tasks. In that mode, keep task files,
+validation, and completion notes, but integrate through one atomic user-made
+commit on `dev` or an amend to the current task commit instead of a task-branch
+squash. Task branches remain the safer default for larger, parallel, or public
+work.
+
+Tasks should include a suggested final Conventional Commit-style message for the task-level squash or direct commit.
 
 Task files have a lifecycle. Active and near-future task files may remain in this directory. Completed, superseded, or abandoned task files may be moved to an archive once important current information has been promoted into active project-control files. Completed or archived task files are historical context and should not be read by default during normal implementation.
 
@@ -38,3 +45,6 @@ When writing or finalizing future task specs:
   notes.
 - Promote reusable lessons from completed tasks into this README, the task
   template, or another active project-control file.
+- When returning archives or patch bundles, exclude generated caches and local
+  artifacts such as `__pycache__/`, `.pytest_cache/`, `.ruff_cache/`, build
+  outputs, virtual environments, and local run directories.

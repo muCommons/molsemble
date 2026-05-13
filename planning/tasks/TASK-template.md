@@ -28,7 +28,13 @@ List what must already be true before starting this task.
 
 ## Branch context
 
-Suggested branch name:
+Implementation mode:
+
+```text
+Task branch / direct-to-dev / other explicit user-selected mode
+```
+
+Suggested branch name, if using a task branch:
 
 ```text
 task-XXX-short-slug
@@ -46,10 +52,11 @@ Target branch:
 dev
 ```
 
-Merge policy:
+Integration policy:
 
 ```text
-Squash merge to dev only after explicit user command.
+Squash merge to dev only after explicit user command, or direct user-made atomic
+commit/amend on dev when the user explicitly chooses direct-to-dev mode.
 ```
 
 ## Scope
@@ -144,6 +151,7 @@ Fill after implementation. Include:
 - project-control files updated;
 - current knowledge promoted to active docs;
 - reusable task-formulation lessons promoted to templates/docs;
+- artifact/archive hygiene notes, if user-facing patches or archives were produced;
 - known limitations;
 - follow-up work;
 - suggested final squash commit.

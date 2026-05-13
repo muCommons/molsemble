@@ -358,6 +358,26 @@ task prompts better specified while preserving active-context hygiene.
 Status:
 Accepted.
 
+
+## 2026-05-13 - Allow explicit direct-to-dev mode during private solo development
+
+Decision:
+During private solo pre-alpha development, the user may explicitly choose a
+chat-led direct-to-`dev` workflow for small or architecture-forming tasks. In
+that mode, task discipline still applies: use task files, run validation, update
+session/status notes, and integrate changes as one atomic user-made commit on
+`dev` or an amend to the current task commit. Task branches remain the safer
+default for larger, parallel, or public-facing work.
+
+Reason:
+While core architecture is still being solidified, a chat-led direct-to-`dev`
+workflow reduces friction and avoids unnecessary branch/prompt/patch duality.
+The key invariant is task-level atomicity and explicit user control, not always
+the physical presence of a task branch.
+
+Status:
+Accepted.
+
 ## 2026-05-13 - Use Pydantic v2 for core records
 
 Decision:
