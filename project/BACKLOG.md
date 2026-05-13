@@ -25,14 +25,15 @@ This backlog summarizes planned work. Detailed implementation work should be spe
 - ID helpers.
 - Fingerprint helpers.
 
-### Phase 2 - Config loading
+### Phase 2 - Config loading - completed in TASK-003
 
-- YAML workflow config loader.
-- CSV systems table loader.
-- Validation for required alpha fields.
+- YAML workflow config loader implemented with PyYAML.
+- CSV/TSV systems table loader implemented with standard-library `csv`.
+- Validation for required alpha fields implemented.
 - No RDKit-dependent parsing in the generic config layer.
-- Rejection of unsupported alpha input modes.
-- Decide whether pandas is justified for table handling; standard-library CSV remains acceptable.
+- Rejection of malformed/unsupported alpha input shapes implemented.
+- Pandas remains deferred; standard-library CSV/TSV loading is sufficient for
+  the current alpha systems-table loader.
 
 ### Phase 3 - RunStore and registries
 

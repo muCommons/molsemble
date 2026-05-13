@@ -358,7 +358,6 @@ task prompts better specified while preserving active-context hygiene.
 Status:
 Accepted.
 
-
 ## 2026-05-13 - Allow explicit direct-to-dev mode during private solo development
 
 Decision:
@@ -396,6 +395,58 @@ Boundaries:
 Pydantic must not become an ORM, storage engine, workflow engine, or hidden
 source of orchestration semantics. Core records must remain backend-neutral and
 must not import RDKit or backend modules.
+
+Status:
+Accepted.
+
+## 2026-05-13 - Use PyYAML and standard-library CSV for config loading
+
+Decision:
+Use PyYAML for user-authored workflow YAML loading and Python's standard-library
+`csv` module for alpha systems CSV/TSV loading. Do not add pandas for the
+current config-loading layer.
+
+Reason:
+Workflow YAML requires a YAML parser, and PyYAML is sufficient for the initial
+human-authored config format. The alpha systems table loader needs only strict
+header/row validation, scalar parsing, duplicate-ID detection, and conversion to
+core records; standard-library `csv` is enough for this. Pandas can be added
+later if user-facing table import/export functionality justifies it.
+
+Status:
+Accepted.
+
+## 2026-05-13 - Treat config IDs as local provenance anchors
+
+Decision:
+`workflow_id` and `stage_id` in config records are local provenance anchors, not
+global run identities. Users may omit `workflow_id`, which defaults to
+`workflow_001`, and may omit `stage_id`, which is generated deterministically
+from stage order. `entry_id` and `system_id` remain explicit required systems-table columns in alpha.
+
+Reason:
+Workflow and stage IDs are useful local references for config-derived records,
+but executed runs will need separate run identity and workflow fingerprints.
+Automatic entry/system ID generation is deferred because row-number IDs are
+unstable under table edits, while chemistry-derived IDs require chemical
+normalization decisions outside generic config loading.
+
+Status:
+Accepted.
+
+## 2026-05-13 - Keep generic config loading structural and chemistry-blind
+
+Decision:
+The generic config layer validates input structure, required fields, simple data
+types, duplicate IDs, JSON-compatible settings/metadata, and known product
+vocabulary. It does not parse SMILES chemically, validate backend capabilities,
+construct execution plans, or decide whether a workflow can run.
+
+Reason:
+Config loading should remain independent of RDKit and backend implementation
+details. Chemical parseability belongs to the RDKit backend or an explicit RDKit
+preflight operation. Backend capability validation and workflow executability
+belong to the workflow/backend layers.
 
 Status:
 Accepted.

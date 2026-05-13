@@ -172,17 +172,37 @@ JSON and JSONL are internal manifest/registry formats, not the normal human-auth
 Alpha input:
 
 - `workflow.yml`
-- `systems.csv`
+- `systems.csv` or `systems.tsv`
 
 Alpha does not include presets; presets are post-alpha workflow templates unless a later task explicitly changes this decision.
 
-Minimal CSV columns:
+Workflow IDs and stage IDs are local provenance anchors inside a workflow/run
+namespace. A user may omit `workflow_id`, which defaults to `workflow_001`, and
+may omit `stage_id`, which is generated deterministically from stage order. A
+workflow ID is not a globally unique identity for an executed run directory;
+future run storage should introduce separate run identity and record workflow
+fingerprints when needed.
+
+Minimal systems table columns:
 
 - `entry_id`
 - `system_id`
 - `smiles`
 - `charge`
 - `multiplicity`
+
+`entry_id` and `system_id` are explicit required columns in alpha. Automatic
+entry/system ID generation is deferred until a deliberate ID policy exists,
+because generated row-number IDs are unstable under table edits and generated
+chemistry-derived IDs require chemical normalization decisions outside generic
+config loading.
+
+The generic config layer validates shape, required fields, simple scalar types,
+duplicate IDs, and known product vocabulary. It does not parse SMILES
+chemically, check backend capabilities, or prove that a workflow can run.
+Chemical parseability belongs to the RDKit backend or an explicit RDKit
+preflight operation. Backend-capability validation belongs to the
+workflow/backend layers.
 
 Presets are post-alpha unless a later explicit task changes this. When added, presets should be templates that expand into explicit workflows. Presets are not a separate execution mechanism.
 

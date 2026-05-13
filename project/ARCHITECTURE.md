@@ -32,9 +32,9 @@ src/molsemble/
 
   config/
     __init__.py
-    loader.py
-    workflow_config.py
-    systems_table.py
+    errors.py
+    loaders.py
+    models.py
     # presets.py  # post-alpha, do not create in alpha unless explicitly tasked
 
   core/
@@ -121,13 +121,13 @@ Alpha should keep dependencies deliberate, not necessarily minimal at all costs.
 Accepted runtime dependencies:
 
 - Pydantic v2 for backend-neutral core record validation, JSON
-  serialization, and future manifest/registry records.
+  serialization, and future manifest/registry records;
+- PyYAML for user-authored workflow configuration loading.
 
 Candidate runtime dependencies for later alpha phases:
 
 - RDKit as the standard alpha chemistry dependency, because CSV + SMILES ->
-  RDKit conformers is the primary alpha path;
-- PyYAML for workflow configuration.
+  RDKit conformers is the primary alpha path.
 
 Possible phase-specific or optional dependencies:
 
@@ -138,8 +138,13 @@ Important distinction:
 
 - RDKit is part of the standard alpha installation by the first alpha release,
   but imports must be localized to RDKit-specific modules and tests.
-- Importing `molsemble`, `molsemble.core`, `molsemble.workflow`, or
-  `molsemble.storage` must not import RDKit.
+- Importing `molsemble` must not import Pydantic, PyYAML, RDKit, or backend
+  modules.
+- Importing `molsemble.core` may import Pydantic, but must not import PyYAML,
+  RDKit, or backend modules.
+- Importing `molsemble.config` may import Pydantic and PyYAML, but must not
+  import RDKit or backend modules.
+- Importing `molsemble.workflow` or `molsemble.storage` must not import RDKit.
 - Core records must not contain RDKit molecule objects.
 - Pandas should not be added merely because RDKit is present or assumed to
   provide it transitively. If pandas is used, it should serve user-facing table
@@ -174,18 +179,38 @@ Importing `molsemble` or `molsemble.core` should not import backend-heavy librar
 
 ## 5. Config layer
 
-The `config/` package handles user-facing input.
+The `config/` package handles user-facing input. The initial config layer now
+exists and is intentionally structural rather than chemical or executable.
 
 Responsibilities:
 
 - load and validate YAML workflow configs;
-- load and validate CSV systems tables;
+- load and validate CSV/TSV systems tables;
+- normalize workflow configs into config models plus `WorkflowRecord` and
+  `StageRecord` objects;
+- normalize systems tables into `EntryRecord` and `SystemRecord` objects;
 - reject unsupported alpha input modes;
 - keep presets post-alpha unless an explicit task adds them later.
 
-Alpha supports CSV + SMILES. SDF, XYZ, and OpenXYZ are post-alpha.
+Alpha supports CSV/TSV + SMILES systems tables. SDF, XYZ, and OpenXYZ are
+post-alpha.
 
-Config loading should validate table shape, required columns, simple data types, and duplicate IDs. Chemical parseability of SMILES belongs to the RDKit backend or an explicit RDKit preflight operation, not to generic table loading.
+Config loading should validate table shape, required columns, simple data types,
+duplicate IDs, known product vocabulary in `consumes`/`produces`, and basic
+workflow config structure. Chemical parseability of SMILES belongs to the RDKit
+backend or an explicit RDKit preflight operation, not to generic table loading.
+Backend names and operation names remain strings at this layer; backend
+capability validation belongs to the workflow/backend layers.
+
+Workflow IDs and stage IDs in config records are local provenance anchors. Users
+may omit `workflow_id`, which defaults to `workflow_001`, and may omit
+`stage_id`, which is generated deterministically from stage order as
+`stage_001`, `stage_002`, and so on. These IDs are not global run identities;
+future run storage should introduce a separate run identity and may also record
+workflow fingerprints.
+
+Systems tables require explicit `entry_id` and `system_id` in alpha. Automatic
+entry/system ID generation is deferred until a deliberate ID policy exists.
 
 ## 6. Workflow layer
 

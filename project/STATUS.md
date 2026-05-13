@@ -2,7 +2,7 @@
 
 ## Current phase
 
-TASK-002 completed and reviewed. Current private pre-alpha workflow is
+TASK-003 completed and code-reviewed. Current private pre-alpha workflow is
 chat-led direct-to-`dev`: accepted task patches may be committed directly to
 `dev` as atomic task commits or amended before the next task starts.
 
@@ -26,7 +26,11 @@ Accepted design areas:
 - branch, merge, and AI Git-operation governance;
 - explicit direct-to-`dev` mode for private solo pre-alpha tasks;
 - active versus historical context lifecycle;
-- Pydantic v2 for backend-neutral core record validation/serialization.
+- Pydantic v2 for backend-neutral core record validation/serialization;
+- PyYAML for workflow config loading;
+- standard-library `csv` for alpha systems table loading;
+- config-layer validation as structural/input validation, not chemistry or
+  backend-capability validation.
 
 ## Implementation state
 
@@ -55,51 +59,79 @@ TASK-002 adds the first backend-neutral core layer:
 - core record/vocabulary/fingerprint/import-isolation tests;
 - Pydantic v2 as a runtime dependency.
 
-The package still has no chemistry workflow functionality. It does not implement
-workflow logic, config loading, storage, backend contracts, RDKit backend, ORCA
-backend, fake backend, real CLI behavior, run directories, or exports.
+TASK-003 adds the first config-loading layer:
 
-Validation results for TASK-002:
+- `src/molsemble/config/errors.py`;
+- `src/molsemble/config/models.py`;
+- `src/molsemble/config/loaders.py`;
+- YAML workflow config loading through PyYAML;
+- CSV/TSV systems table loading through standard-library `csv`;
+- conversion from workflow config to `WorkflowRecord` and `StageRecord`;
+- conversion from systems tables to `EntryRecord` and `SystemRecord`;
+- config import-isolation and validation tests;
+- PyYAML as a runtime dependency.
+
+The package still has no chemistry workflow execution. It does not implement
+workflow planning, storage/run directories, backend contracts, RDKit backend,
+ORCA backend, fake backend, real CLI behavior, restart/resume, or exports.
+
+Validation results for TASK-003:
 
 ```bash
 python -m pip install -e '.[dev]'
-python -c "import molsemble; import molsemble.core"
-python -m pytest
+python -c "import molsemble; import molsemble.core; import molsemble.config"
+python -m pytest -q
 python -m ruff check src tests
+python -m pip check
 ```
 
-These commands passed in a clean virtual environment. `python -m pip check` also
-reported no broken requirements in that clean environment.
+These commands passed in a clean virtual environment with `44 passed`, Ruff
+clean, and no broken requirements.
 
 ## Current focus
 
-TASK-002 is complete and accepted for the current direct-to-`dev` private
-pre-alpha workflow. The next step is to select and specify TASK-003.
+TASK-003 is complete and accepted for the current direct-to-`dev` private
+pre-alpha workflow. The next step is to select and specify TASK-004, likely the
+first storage/run-registry foundation task unless another foundation task is
+selected first.
 
 ## Next planned work
 
-1. Commit or amend the completed TASK-002 changes on `dev` if not already done.
-2. Choose the next task, likely Phase 2 config loading unless another foundation
-   task is selected first.
+1. Commit or amend the completed TASK-003 changes on `dev` if not already done.
+2. Choose the next task, likely Phase 3 RunStore and registries.
 
 ## Known blockers
 
-None for TASK-002 core-record review.
+None for TASK-003 config-loading review.
 
 ## Important alpha requirements
 
 - Python 3.11 or newer.
 - Pydantic v2 is the accepted core record validation/serialization dependency.
+- PyYAML is the accepted workflow config loading dependency.
+- Systems CSV/TSV loading uses the standard-library `csv` module in alpha;
+  pandas remains deferred until table/export functionality justifies it.
 - RDKit is the standard alpha chemistry dependency by first alpha release, but
   should not be added or imported before the RDKit/config/backend phase that
   requires it.
-- Importing `molsemble` must not import RDKit, Pydantic, or backend modules.
-- Importing `molsemble.core` may import Pydantic, but must not import RDKit or
-  backend modules.
+- Importing `molsemble` must not import RDKit, Pydantic, PyYAML, or backend
+  modules.
+- Importing `molsemble.core` may import Pydantic, but must not import RDKit,
+  PyYAML, or backend modules.
+- Importing `molsemble.config` may import Pydantic and PyYAML, but must not
+  import RDKit or backend modules.
+- Config loading validates user input shape and simple data semantics. Chemical
+  parseability of SMILES belongs to the RDKit backend or an explicit RDKit
+  preflight operation, not to generic config loading.
+- `workflow_id` and `stage_id` are local provenance anchors, not global run
+  identities. Workflow IDs may be omitted and default to `workflow_001`; omitted
+  stage IDs are generated deterministically from stage order.
+- `entry_id` and `system_id` are required explicitly in alpha systems tables;
+  automatic generation is deferred until a deliberate ID policy exists.
 - Restart/resume after interruption or partial failure is mandatory in alpha,
-  but is not implemented in TASK-002.
+  but is not implemented in TASK-003.
 - Fake backend tests are mandatory for engine validation later, but fake backend
-  implementation is not part of TASK-002.
+  implementation is not part of TASK-003.
 - Alpha run directories assume one writer process at a time.
 - Task work normally starts from `dev` and uses task-scoped branches, unless
   the user explicitly chooses direct-to-`dev` mode for private solo work.

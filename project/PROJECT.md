@@ -82,9 +82,17 @@ The first alpha excludes:
 
 ## Dependency and installation stance
 
+The current pre-alpha runtime dependencies are Pydantic v2 for strict
+backend-neutral records and PyYAML for user-authored workflow configuration
+loading.
+
 The standard first-alpha installation should include RDKit because CSV + SMILES -> RDKit conformer generation is the main alpha path.
 
 RDKit must remain architecturally isolated: importing `molsemble` must not import RDKit, and backend-neutral core records must not store RDKit objects.
+
+Pandas is not required for the current systems-table loader. Standard-library
+CSV/TSV loading is sufficient until user-facing table/export functionality
+justifies a heavier table dependency.
 
 External QChem programs such as ORCA are installed separately and configured through executable or wrapper paths. Python package extras may be introduced later for optional Python-only functionality, but external executables are not normal Python dependencies.
 
