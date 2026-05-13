@@ -2,7 +2,8 @@
 
 ## Current phase
 
-Pre-implementation / project-control setup.
+TASK-001 completed on `task-001-package-skeleton`; pending an explicit user
+merge command.
 
 ## Design state
 
@@ -26,40 +27,58 @@ Accepted design areas:
 
 ## Implementation state
 
-No package implementation has started. The project-control documents exist as the current starting package.
+The project-control governance layer is accepted and should be treated as active
+context.
 
-The governance layer now specifies:
+TASK-001 provides the minimal package skeleton only:
 
-- `main` as the last stable or approved branch;
-- `dev` as the main development integration branch;
-- task branches normally starting from `dev` and merging back to `dev`;
-- explicit user authorization for merge, squash, rebase, tag, release, push, and pull-request operations;
-- active versus historical context rules for tasks, sessions, decisions, and ADRs;
-- project-control update expectations during implementation.
+- `README.md`;
+- `.gitignore`;
+- `pyproject.toml`;
+- `src/molsemble/__init__.py`;
+- `tests/test_import.py`;
+- `examples/README.md`;
+- pytest configuration;
+- Ruff configuration.
+
+The skeleton has no runtime dependencies and no chemistry workflow
+functionality. It does not implement workflow logic, core records, config
+loading, storage, backend contracts, RDKit backend, ORCA backend, fake backend,
+or real CLI behavior.
+
+Validation passed for TASK-001:
+
+```bash
+python -m pip install -e '.[dev]'
+python -c "import molsemble"
+python -m pytest
+python -m ruff check src tests
+```
 
 ## Current focus
 
-Proceed to TASK-001 package skeleton implementation after applying the project-control governance updates.
+Merge TASK-001 after explicit user approval from the task branch based on `dev`:
+
+```text
+task-001-package-skeleton
+```
 
 ## Next planned work
 
-1. Create package skeleton.
-2. Configure pytest and Ruff.
-3. Add minimal import test.
-4. Verify project-control files against TASK-001 acceptance criteria.
-5. Begin Phase 1: core records and shared vocabulary.
+1. Explicitly merge TASK-001 to `dev` if accepted.
+2. Begin Phase 1: core records and shared vocabulary, in a later task.
 
 ## Known blockers
 
-None for project-control setup or TASK-001 package skeleton work.
+None for TASK-001 package skeleton review.
 
 ## Important alpha requirements
 
 - Python 3.11 or newer.
-- RDKit is the standard alpha chemistry dependency by first alpha release.
+- RDKit is the standard alpha chemistry dependency by first alpha release, but should not be added or imported in TASK-001.
 - Importing `molsemble` must not import RDKit.
-- Restart/resume after interruption or partial failure is mandatory.
-- Fake backend tests are mandatory for engine validation.
+- Restart/resume after interruption or partial failure is mandatory in alpha, but is not implemented in TASK-001.
+- Fake backend tests are mandatory for engine validation later, but fake backend implementation is not part of TASK-001.
 - Alpha run directories assume one writer process at a time.
 - Task work normally starts from `dev` and uses task-scoped branches.
 - AI agents must not perform Git history, publication, or branch-promotion operations without explicit user command.

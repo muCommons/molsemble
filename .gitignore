@@ -1,0 +1,42 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Build and packaging outputs
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# Test, coverage, type-checker, and linter caches
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+
+# Editors and notebooks
+.vscode/
+.spyderproject
+.spyproject
+.ipynb_checkpoints/
+
+# Local runtime/scratch directories
+/local_runs/
+/run_outputs/
+/molsemble_runs/
+/.molsemble_runs/
+/scratch/
+/tmp/
+/temp/
