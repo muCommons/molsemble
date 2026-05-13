@@ -35,15 +35,28 @@ This backlog summarizes planned work. Detailed implementation work should be spe
 - Pandas remains deferred; standard-library CSV/TSV loading is sufficient for
   the current alpha systems-table loader.
 
-### Phase 3 - RunStore and registries
+### Phase 3 - RunStore and registries - partially completed in TASK-004
 
-- `run.json`, `workflow.json`, `status.json`.
-- `registry/*.jsonl`.
-- Local manifests.
-- Attempt directories.
-- Artifact and product records.
-- Atomic writes and checksums.
-- Single-writer run-directory assumption documented.
+Completed in TASK-004:
+
+- `molsemble.storage` package foundation.
+- `RunStore.create(...)` and `RunStore.open(...)` for basic run directories.
+- `run.json`, `workflow.json`, and `status.json` manifests.
+- Global `registry/*.jsonl` files for entries, systems, conformers, stages,
+  jobs, attempts, products, artifacts, and validations.
+- Registry type validation and primary-ID uniqueness checks.
+- Same-directory atomic text/JSON/JSONL writes.
+- SHA-256 file checksum helper.
+- Single-writer run-directory assumption preserved.
+
+Remaining Phase 3/storage work:
+
+- Local job/attempt manifests.
+- Nested entity/job/attempt directory layout.
+- Artifact and product registration semantics.
+- Incomplete/interrupted attempt-state recording.
+- Copying or preserving original input files.
+- Restart/reuse policy integration with the future workflow layer.
 
 ### Phase 4 - Backend operation contract and fake backend
 

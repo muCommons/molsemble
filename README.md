@@ -9,13 +9,15 @@ work.
 
 molsemble is currently pre-alpha and design-controlled. This repository contains
 project-control documents, a minimal Python package skeleton, the first
-backend-neutral core record/vocabulary layer, and an initial config-loading
-layer.
+backend-neutral core record/vocabulary layer, an initial config-loading layer,
+and an initial filesystem run-storage foundation.
 
 No real workflow execution functionality is implemented yet. The package can
-load workflow YAML and systems CSV/TSV inputs into validated records, but it does
-not yet generate conformers, parse SMILES chemically, run ORCA, manage run
-directories, resume calculations, or export result tables.
+load workflow YAML and systems CSV/TSV inputs into validated records and can
+create/open basic run directories with manifests and JSONL registries, but it
+does not yet generate conformers, parse SMILES chemically, run ORCA, plan jobs,
+create attempt directories, resume calculations, register backend artifacts, or
+export result tables.
 
 ## Development Setup
 
@@ -30,7 +32,7 @@ Validation commands for the current core/config layers should run through the
 same Python environment used for installation:
 
 ```bash
-python -c "import molsemble; import molsemble.core; import molsemble.config"
+python -c "import molsemble; import molsemble.core; import molsemble.config; import molsemble.storage"
 python -m pytest
 python -m ruff check src tests
 python -m pip check
@@ -57,6 +59,21 @@ Systems tables currently require explicit `entry_id`, `system_id`, `smiles`,
 required fields, duplicate IDs, simple scalar types, and known product
 vocabulary, but it does not parse SMILES chemically or validate backend
 capabilities.
+
+## Implemented Storage Foundation
+
+The current package includes `molsemble.storage`, which can create and open a
+basic filesystem run directory. The initial storage layer writes top-level
+`run.json`, `workflow.json`, and `status.json` manifests plus global JSONL
+registries under `registry/` for entries, systems, conformers, stages, jobs,
+attempts, products, artifacts, and validations.
+
+A run is one concrete execution/storage instance, normally represented by one
+run directory. `RunStore` is a storage facade for that directory; it is not a
+workflow runner or executor. Resume/retry behavior will later reopen the same
+run directory and add new attempts for retried jobs, but TASK-004 does not yet
+implement job planning, attempt directories, backend execution, artifact
+registration, or restart policy.
 
 ## First Alpha Scope
 

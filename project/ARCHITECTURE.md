@@ -57,12 +57,14 @@ src/molsemble/
 
   storage/
     __init__.py
-    run_store.py
-    layout.py
+    atomic.py
+    checksums.py
+    errors.py
     manifests.py
     registry.py
-    artifacts.py
-    atomic.py
+    run_store.py
+    # layout.py     # later, when nested run layout is implemented
+    # artifacts.py  # later, when artifact registration semantics are added
 
   backends/
     __init__.py
@@ -145,6 +147,8 @@ Important distinction:
 - Importing `molsemble.config` may import Pydantic and PyYAML, but must not
   import RDKit or backend modules.
 - Importing `molsemble.workflow` or `molsemble.storage` must not import RDKit.
+- Importing `molsemble.storage` may import Pydantic-backed core/storage records,
+  but must not import PyYAML, `molsemble.config`, RDKit, or backend modules.
 - Core records must not contain RDKit molecule objects.
 - Pandas should not be added merely because RDKit is present or assumed to
   provide it transitively. If pandas is used, it should serve user-facing table
@@ -233,22 +237,34 @@ Alpha execution can use stage-barrier execution. Advanced scheduling is post-alp
 
 ## 7. Storage layer
 
-The `storage/` package owns the filesystem run directory.
+The `storage/` package owns the filesystem run directory. The initial storage
+foundation now exists.
 
-Responsibilities:
+Implemented responsibilities:
 
-- create/open run directories;
+- create/open basic run directories through `RunStore`;
 - write/read `run.json`, `workflow.json`, and `status.json`;
-- write/read JSONL registries;
-- create entity/job/attempt directories;
-- register artifacts and products;
-- compute and check artifact checksums;
-- provide safe/atomic file writes;
-- record incomplete/interrupted attempt states.
+- write/read global JSONL registries under `registry/`;
+- validate registry record types and primary-ID uniqueness;
+- compute SHA-256 file checksums;
+- provide same-directory atomic text/JSON/JSONL writes;
+- record a storage schema version in run manifests.
+
+Planned responsibilities not yet implemented:
+
+- nested entry/system/conformer/job/attempt directory layout;
+- local job/attempt manifests;
+- artifact and product registration semantics;
+- incomplete/interrupted attempt-state recording;
+- restart/reuse/invalidation policy;
+- copying or preserving original input files.
+
+`RunStore` is a storage facade for one concrete run directory. It is not a
+workflow runner, planner, or executor. A run directory is a concrete
+execution/storage namespace; later resume/retry behavior should reopen the same
+run and add attempts for retried jobs rather than silently creating a new run.
 
 Backends should not invent global paths. They should receive an attempt context and write only in controlled directories unless explicit scratch handling is added.
-
-The run store should include a storage schema version from the first implementation.
 
 Alpha assumes a single writer for a run directory. A concurrency/locking mechanism is not part of the alpha architecture unless a later design decision adds it.
 

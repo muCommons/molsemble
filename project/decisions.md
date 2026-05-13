@@ -450,3 +450,55 @@ belong to the workflow/backend layers.
 
 Status:
 Accepted.
+
+## 2026-05-14 - Use RunStore as filesystem run-storage facade
+
+Decision:
+Use `RunStore` as the initial filesystem-backed storage facade for one concrete
+molsemble run directory. `RunStore` creates and opens run directories and manages
+storage files, but it is not a workflow runner, planner, executor, or backend
+interface. `run_id` is required explicitly when creating a run store and
+identifies one concrete execution/storage instance; it is separate from local
+`workflow_id`.
+
+Reason:
+A run directory needs a small storage API before workflow execution exists.
+Keeping `RunStore` storage-only prevents storage code from absorbing workflow
+planning or backend execution responsibilities. Requiring explicit `run_id`
+avoids premature run-naming policy in the low-level storage layer.
+
+Status:
+Accepted.
+
+## 2026-05-14 - Use top-level manifests and global JSONL registries as storage foundation
+
+Decision:
+The first storage foundation writes top-level `run.json`, `workflow.json`, and
+`status.json` manifests plus global JSONL registries under `registry/` for
+entries, systems, conformers, stages, jobs, attempts, products, artifacts, and
+validations. The workflow manifest stores a workflow fingerprint based on the
+stored workflow and stage records.
+
+Reason:
+Top-level manifests provide a simple source of truth for run identity, workflow
+snapshot, storage schema version, and status. Global JSONL registries provide a
+stable, backend-neutral indexing layer before nested entity/job/attempt layout
+and artifact-registration semantics are implemented.
+
+Status:
+Accepted.
+
+## 2026-05-14 - Use same-directory atomic replacement for storage writes
+
+Decision:
+Storage helpers should write important text, JSON, and JSONL files through a
+temporary file in the target directory followed by filesystem replacement.
+
+Reason:
+Run manifests and registries should not normally be left half-written if the
+process is interrupted during a write. Same-directory replacement is a simple
+filesystem-level safety primitive consistent with the alpha single-writer
+assumption.
+
+Status:
+Accepted.

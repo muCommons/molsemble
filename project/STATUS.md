@@ -2,9 +2,10 @@
 
 ## Current phase
 
-TASK-003 completed and code-reviewed. Current private pre-alpha workflow is
-chat-led direct-to-`dev`: accepted task patches may be committed directly to
-`dev` as atomic task commits or amended before the next task starts.
+TASK-004 storage foundation completed and code-reviewed. Current private
+pre-alpha workflow is chat-led direct-to-`dev`: accepted task patches may be
+committed directly to `dev` as atomic task commits or amended before the next
+task starts.
 
 ## Design state
 
@@ -30,7 +31,10 @@ Accepted design areas:
 - PyYAML for workflow config loading;
 - standard-library `csv` for alpha systems table loading;
 - config-layer validation as structural/input validation, not chemistry or
-  backend-capability validation.
+  backend-capability validation;
+- filesystem RunStore foundation with top-level manifests and JSONL registries;
+- runs as concrete storage/execution instances distinct from workflow IDs;
+- same-directory atomic writes for JSON/JSONL storage files.
 
 ## Implementation state
 
@@ -71,38 +75,55 @@ TASK-003 adds the first config-loading layer:
 - config import-isolation and validation tests;
 - PyYAML as a runtime dependency.
 
-The package still has no chemistry workflow execution. It does not implement
-workflow planning, storage/run directories, backend contracts, RDKit backend,
-ORCA backend, fake backend, real CLI behavior, restart/resume, or exports.
+TASK-004 adds the first filesystem storage foundation:
 
-Validation results for TASK-003:
+- `src/molsemble/storage/errors.py`;
+- `src/molsemble/storage/atomic.py`;
+- `src/molsemble/storage/checksums.py`;
+- `src/molsemble/storage/manifests.py`;
+- `src/molsemble/storage/registry.py`;
+- `src/molsemble/storage/run_store.py`;
+- `RunStore.create(...)` and `RunStore.open(...)`;
+- `run.json`, `workflow.json`, and `status.json` manifests;
+- global `registry/*.jsonl` files for known core/storage record types;
+- registry type and primary-ID validation;
+- atomic text/JSON/JSONL writes;
+- SHA-256 file checksum helper;
+- storage import-isolation and registry/run-store tests.
+
+The package still has no chemistry workflow execution. It does not implement
+workflow planning, backend contracts, RDKit backend, ORCA backend, fake backend,
+real CLI behavior, job expansion, attempt directories, artifact/product
+registration during execution, restart/resume policy, or exports.
+
+Validation results for TASK-004 in the assistant environment:
 
 ```bash
-python -m pip install -e '.[dev]'
-python -c "import molsemble; import molsemble.core; import molsemble.config"
-python -m pytest -q
-python -m ruff check src tests
-python -m pip check
+PYTHONPATH=src python -m pytest -q
+python -m compileall -q src tests
 ```
 
-These commands passed in a clean virtual environment with `44 passed`, Ruff
-clean, and no broken requirements.
+These commands passed with `60 passed` and successful bytecode compilation.
+`python -m ruff check src tests` could not be run in the assistant container
+because Ruff was not installed there. `python -m pip check` reported an unrelated
+global MoviePy/Pillow conflict in the assistant container. Run the full standard
+validation locally before release-oriented work.
 
 ## Current focus
 
-TASK-003 is complete and accepted for the current direct-to-`dev` private
-pre-alpha workflow. The next step is to select and specify TASK-004, likely the
-first storage/run-registry foundation task unless another foundation task is
-selected first.
+TASK-004 is complete and accepted for the current direct-to-`dev` private
+pre-alpha workflow. The next step is to select and specify TASK-005. The likely
+next foundation task is the backend-operation contract and fake backend, unless
+a small storage cleanup task is selected first.
 
 ## Next planned work
 
-1. Commit or amend the completed TASK-003 changes on `dev` if not already done.
-2. Choose the next task, likely Phase 3 RunStore and registries.
+1. Commit or amend the completed TASK-004 changes on `dev` if not already done.
+2. Choose TASK-005, likely Phase 4 backend operation contract and fake backend.
 
 ## Known blockers
 
-None for TASK-003 config-loading review.
+None for TASK-004 storage-foundation review.
 
 ## Important alpha requirements
 
@@ -120,6 +141,15 @@ None for TASK-003 config-loading review.
   PyYAML, or backend modules.
 - Importing `molsemble.config` may import Pydantic and PyYAML, but must not
   import RDKit or backend modules.
+- Importing `molsemble.storage` may import Pydantic-backed core/storage records,
+  but must not import PyYAML, `molsemble.config`, RDKit, or backend modules.
+- `RunStore` is a storage facade for one run directory, not a workflow runner.
+- `run_id` identifies one concrete run directory/execution instance and is
+  separate from local `workflow_id`.
+- Restart/resume should later reopen the same run directory. Retried jobs should
+  create additional attempts inside the same run, not silently create a new run.
+- TASK-004 storage creates top-level manifests and global JSONL registries only;
+  nested attempt directories and restart policy are still unimplemented.
 - Config loading validates user input shape and simple data semantics. Chemical
   parseability of SMILES belongs to the RDKit backend or an explicit RDKit
   preflight operation, not to generic config loading.

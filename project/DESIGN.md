@@ -228,6 +228,14 @@ All input adapters must normalize into Entry, System, Conformer, and Geometry Pr
 
 Filesystem run directories are the primary alpha storage layer. Manifests and registries are the source of truth. Exports are user-facing views.
 
+A run is one concrete execution/storage instance of a workflow, normally
+represented by one run directory. A run ID identifies this concrete storage
+instance and is separate from `workflow_id`. A workflow ID is a local workflow
+snapshot anchor, while a workflow fingerprint identifies the normalized workflow
+content stored with the run. Restart/resume after interruption should reopen the
+same run directory; later retries of a job should add new attempts inside that
+same run rather than create a new independent run.
+
 Important rules:
 
 - Raw artifacts are kept by default.
@@ -310,6 +318,17 @@ run_001/
 ```
 
 The exact layout may evolve, but the principles should remain stable.
+
+The initial storage foundation implemented in TASK-004 creates and opens basic
+run directories with `run.json`, `workflow.json`, `status.json`, and global
+JSONL registries under `registry/`. It does not yet create nested
+entry/system/conformer/job/attempt directories, register backend artifacts or
+products during execution, or implement restart/reuse policy.
+
+Manifests and registries should be written through same-directory temporary-file
+replacement where practical, so a crash during a write normally leaves either
+the previous complete file or the new complete file rather than a partially
+written JSON/JSONL file.
 
 Alpha run directories are assumed to be single-writer: one molsemble process writes to a run directory at a time. Concurrent writers and database-backed coordination are post-alpha concerns unless explicitly added through a later design decision.
 
