@@ -19,3 +19,22 @@ Default branch policy:
 Tasks should include a suggested final Conventional Commit-style message for the task-level squash commit.
 
 Task files have a lifecycle. Active and near-future task files may remain in this directory. Completed, superseded, or abandoned task files may be moved to an archive once important current information has been promoted into active project-control files. Completed or archived task files are historical context and should not be read by default during normal implementation.
+
+## Future task formulation checklist
+
+When writing or finalizing future task specs:
+
+- Make acceptance criteria testable where practical.
+- Include setup commands before validation commands, especially for `src/`
+  layout packages.
+- Prefer `python -m pytest` and `python -m ruff ...` over bare `pytest` and
+  `ruff` so validation runs in the same Python environment used for
+  installation.
+- If the requirement is about clean-import side effects, require a
+  subprocess-based test.
+- Record failed validation commands and distinguish code failures from
+  environment, network, or dependency-resolution failures.
+- Record review findings and reusable task-formulation lessons in completion
+  notes.
+- Promote reusable lessons from completed tasks into this README, the task
+  template, or another active project-control file.

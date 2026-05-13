@@ -121,6 +121,27 @@ Required updates:
 
 If implementation reveals that project-control docs are wrong, record the design, architecture, dependency, or governance change before continuing the affected implementation path.
 
+## Task completion and process lessons
+
+At the end of a task, assistants must separate implementation work from
+project-control bookkeeping.
+
+Implementation work includes code, tests, documentation, and validation required
+by the task itself. Project-control bookkeeping includes updating the active task
+file, the active session note when one exists, and `project/STATUS.md`.
+
+If a task reveals a reusable lesson about task formulation, validation commands,
+testing style, review criteria, or AI-assisted development workflow, record the
+lesson in the task or session notes and promote the general rule to the relevant
+planning template or README.
+
+Do not let process logging become feature scope creep. General process-policy
+changes should be small, clearly labeled, and limited to planning/control files
+unless the user explicitly requests broader governance changes. Historical
+session and task notes are not authoritative current instructions. Important
+current knowledge must be promoted into active project-control files before old
+notes are archived.
+
 ## Context lifecycle and archiving policy
 
 Project-control files are divided into active context and historical context.
@@ -250,4 +271,5 @@ A task is not complete unless:
 - `project/STATUS.md` reflects the new repository state.
 - Any design/architecture/dependency/governance changes were recorded in `project/decisions.md` or an ADR.
 - Important current knowledge from sessions or completed task notes was promoted into active project-control files.
+- Reusable process lessons, if any, were recorded and promoted to planning docs or templates.
 - No planned/future functionality is presented as implemented.

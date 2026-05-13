@@ -112,7 +112,11 @@ List documentation updates required by this task.
 
 ## Validation commands
 
-List commands that should be run before completing the task.
+List commands that should be run before completing the task. Prefer
+`python -m ...` commands where practical so validation runs in the same Python
+environment used for installation. For `src/` layout packages, include the
+editable-install command before tests unless the task intentionally validates
+another installation mode.
 
 ## Risks and caveats
 
@@ -136,8 +140,10 @@ Fill after implementation. Include:
 - files changed;
 - tests/lint commands run and results;
 - deviations from scope, if any;
+- review findings, if any;
 - project-control files updated;
 - current knowledge promoted to active docs;
+- reusable task-formulation lessons promoted to templates/docs;
 - known limitations;
 - follow-up work;
 - suggested final squash commit.

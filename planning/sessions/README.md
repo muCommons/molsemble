@@ -24,3 +24,9 @@ Use one primary active session note per active task branch when practical. Separ
 Session notes may include suggested final commit messages and merge notes, but AI assistants must not merge, squash, rebase, tag, release, push, or open pull requests unless explicitly asked.
 
 Completed session notes are historical context. Do not read them by default during normal implementation. Read them only when continuing the same task, investigating a specific past change, or doing explicit process analysis.
+
+If a session reveals a reusable improvement to task formulation, validation
+commands, testing style, review criteria, or AI-assisted development workflow,
+record it in the session note and promote the general rule to
+`planning/tasks/README.md`, `planning/tasks/TASK-template.md`, this README, or
+another active project-control file as appropriate.

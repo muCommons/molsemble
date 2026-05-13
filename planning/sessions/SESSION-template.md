@@ -55,6 +55,12 @@ State whether `project/STATUS.md` was updated.
 
 List current knowledge promoted from this session into active project-control files.
 
+## Process lessons for future tasks
+
+List reusable lessons that should improve future task specifications, tests,
+validation commands, review criteria, or AI-assisted development workflow. State
+where they were promoted, or write `None`.
+
 ## Suggested final commit
 
 ```text

@@ -340,3 +340,19 @@ Keeping all historical AI-development material in default context would waste mo
 
 Status:
 Accepted.
+## 2026-05-13 - Record reusable task-formulation lessons
+
+Decision:
+Completed tasks and substantial sessions should record reusable lessons about
+task formulation, validation commands, testing style, review criteria, and
+AI-assisted development workflow. General lessons should be promoted into
+planning templates or README files, while detailed raw history remains in the
+task/session notes.
+
+Reason:
+The project should learn from AI-assisted development without making historical
+session logs part of the default context. Promoting general lessons keeps future
+task prompts better specified while preserving active-context hygiene.
+
+Status:
+Accepted.
