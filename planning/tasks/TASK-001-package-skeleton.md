@@ -2,7 +2,7 @@
 
 ## Status
 
-Completed; pending explicit merge to dev
+Completed on `dev` before TASK-002
 
 ## Goal
 
@@ -293,9 +293,10 @@ backend, or real CLI behavior were added. No empty target architecture packages
 were created.
 
 Current knowledge promoted to active docs:
-`project/STATUS.md` records that TASK-001 is complete, validation passed, and
-the branch is pending explicit merge authorization. Reusable lessons about
-future task formulation were identified for the separate process-policy patch.
+`project/STATUS.md` recorded that TASK-001 was complete. Reusable lessons
+about future task formulation were promoted into AGENTS, task/session templates,
+planning READMEs, and the decision log through the process-logging policy
+update.
 
 Known limitations:
 The package is still a skeleton only. There is no workflow execution, no config

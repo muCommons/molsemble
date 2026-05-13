@@ -60,3 +60,28 @@ def test_top_level_import_does_not_import_orca_backend_modules() -> None:
         )
         """
     )
+
+
+def test_top_level_import_does_not_import_pydantic_modules() -> None:
+    _run_python_snippet(
+        """
+        import sys
+
+        pydantic_modules_before = {
+            name
+            for name in sys.modules
+            if name == 'pydantic' or name.startswith('pydantic.')
+        }
+
+        import molsemble
+
+        pydantic_modules_after = {
+            name
+            for name in sys.modules
+            if name == 'pydantic' or name.startswith('pydantic.')
+        }
+
+        assert molsemble.__version__
+        assert pydantic_modules_after == pydantic_modules_before
+        """
+    )

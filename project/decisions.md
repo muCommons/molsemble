@@ -340,6 +340,7 @@ Keeping all historical AI-development material in default context would waste mo
 
 Status:
 Accepted.
+
 ## 2026-05-13 - Record reusable task-formulation lessons
 
 Decision:
@@ -353,6 +354,28 @@ Reason:
 The project should learn from AI-assisted development without making historical
 session logs part of the default context. Promoting general lessons keeps future
 task prompts better specified while preserving active-context hygiene.
+
+Status:
+Accepted.
+
+## 2026-05-13 - Use Pydantic v2 for core records
+
+Decision:
+Use Pydantic v2 for backend-neutral core record validation, frozen record models,
+JSON serialization, and future manifest/registry-style records.
+
+Reason:
+molsemble needs strict, explicit, serializable records for entries, systems,
+conformers, workflows, stages, jobs, attempts, products, artifacts, validations,
+and future storage manifests. Implementing this manually with dataclasses would
+create custom validation and serialization code too early. Pydantic v2 provides a
+focused validation layer while keeping workflow orchestration, storage policy,
+and backend behavior outside Pydantic.
+
+Boundaries:
+Pydantic must not become an ORM, storage engine, workflow engine, or hidden
+source of orchestration semantics. Core records must remain backend-neutral and
+must not import RDKit or backend modules.
 
 Status:
 Accepted.

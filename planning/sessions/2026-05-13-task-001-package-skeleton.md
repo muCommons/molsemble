@@ -103,14 +103,14 @@ None.
 
 ## Status updates
 
-Updated `project/STATUS.md` to record that TASK-001 is complete, validation
-passed, and the branch is pending explicit merge authorization.
+Updated `project/STATUS.md` to record that TASK-001 was complete before the
+next implementation task began.
 
 ## Context promoted to active docs
 
 TASK-001 completion state and validation results were promoted to
-`project/STATUS.md`. Reusable task-formulation lessons were identified for a
-separate process-policy patch.
+`project/STATUS.md`. Reusable task-formulation lessons were promoted to active
+planning/control docs through the process-logging policy update.
 
 ## Suggested final commit
 
@@ -124,12 +124,12 @@ chore: add package skeleton
 - Base branch: `dev`
 - Target branch: `dev`
 - Squash merge recommended: yes
-- Explicit user merge command received: no
+- Explicit user merge command received: yes
 - Reason if not squashing:
 
 ## Archive status
 
-Completed; keep in place until merge, then eligible for archive
+Historical after merge to `dev`; eligible for archive
 
 ## Process lessons for future tasks
 
@@ -143,8 +143,10 @@ Reusable lessons identified during TASK-001 finalization:
 - Avoid patch-history-dependent notes in task/session files unless they remain
   useful in the repository state itself.
 
-These lessons are intended for promotion in a separate process-policy patch.
+These lessons were promoted into AGENTS, task/session templates, planning
+READMEs, and the decision log through the process-logging policy update.
 
 ## Next recommended session
 
-After TASK-001 is merged, start a separate Phase 1 task for core records and shared vocabulary.
+TASK-002 started Phase 1 core records and shared vocabulary work after TASK-001
+was accepted.

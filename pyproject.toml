@@ -20,7 +20,9 @@ classifiers = [
     'Programming Language :: Python :: 3.11',
     'Topic :: Scientific/Engineering :: Chemistry',
 ]
-dependencies = []
+dependencies = [
+    'pydantic>=2,<3',
+]
 
 [project.optional-dependencies]
 dev = [

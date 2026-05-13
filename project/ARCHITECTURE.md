@@ -118,11 +118,16 @@ Target Python version for alpha is Python 3.11 or newer.
 
 Alpha should keep dependencies deliberate, not necessarily minimal at all costs.
 
-Candidate runtime dependencies:
+Accepted runtime dependencies:
 
-- RDKit as the standard alpha chemistry dependency, because CSV + SMILES -> RDKit conformers is the primary alpha path;
-- PyYAML for workflow configuration;
-- Pydantic v2 for config/manifests/records if Phase 1 confirms that strict validation and serialization benefits outweigh coupling and dependency cost.
+- Pydantic v2 for backend-neutral core record validation, JSON
+  serialization, and future manifest/registry records.
+
+Candidate runtime dependencies for later alpha phases:
+
+- RDKit as the standard alpha chemistry dependency, because CSV + SMILES ->
+  RDKit conformers is the primary alpha path;
+- PyYAML for workflow configuration.
 
 Possible phase-specific or optional dependencies:
 
@@ -131,12 +136,17 @@ Possible phase-specific or optional dependencies:
 
 Important distinction:
 
-- RDKit is part of the standard alpha installation by the first alpha release, but imports must be localized to RDKit-specific modules and tests.
-- Importing `molsemble`, `molsemble.core`, `molsemble.workflow`, or `molsemble.storage` must not import RDKit.
+- RDKit is part of the standard alpha installation by the first alpha release,
+  but imports must be localized to RDKit-specific modules and tests.
+- Importing `molsemble`, `molsemble.core`, `molsemble.workflow`, or
+  `molsemble.storage` must not import RDKit.
 - Core records must not contain RDKit molecule objects.
-- Pandas should not be added merely because RDKit is present or assumed to provide it transitively. If pandas is used, it should serve user-facing table handling, not storage identity or core workflow semantics.
+- Pandas should not be added merely because RDKit is present or assumed to
+  provide it transitively. If pandas is used, it should serve user-facing table
+  handling, not storage identity or core workflow semantics.
 
-If Pydantic is used, it should not become a hidden ORM or workflow engine. Core orchestration logic should remain independent of Pydantic-specific behavior.
+Pydantic must not become a hidden ORM or workflow engine. Core orchestration
+logic should remain independent of Pydantic-specific behavior.
 
 No database dependency is required in alpha.
 
@@ -144,7 +154,9 @@ No external QChem program is a Python package dependency. ORCA, xTB, Multiwfn, G
 
 ## 4. Core layer
 
-The `core/` package defines backend-neutral records and shared vocabulary.
+The `core/` package defines backend-neutral records and shared vocabulary. This
+package now exists and uses Pydantic v2 for strict record validation and JSON
+serialization.
 
 Responsibilities:
 
