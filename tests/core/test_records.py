@@ -54,7 +54,7 @@ def test_execution_records_round_trip() -> None:
         stage_id='stage_001',
         workflow_id=workflow.workflow_id,
         index=0,
-        kind='geometry_generation',
+        kind='conformer_generation',
         backend='rdkit',
         operation='embed',
         produces=(ProductType.GEOMETRY,),

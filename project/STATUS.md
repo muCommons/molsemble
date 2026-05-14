@@ -2,10 +2,10 @@
 
 ## Current phase
 
-TASK-004 storage foundation completed and code-reviewed. Current private
-pre-alpha workflow is chat-led direct-to-`dev`: accepted task patches may be
-committed directly to `dev` as atomic task commits or amended before the next
-task starts.
+TASK-005 backend operation contract and fake backend declarations completed and
+code-reviewed. Current private pre-alpha workflow is chat-led direct-to-`dev`:
+accepted task patches may be committed directly to `dev` as atomic task commits
+or amended before the next task starts.
 
 ## Design state
 
@@ -34,7 +34,11 @@ Accepted design areas:
   backend-capability validation;
 - filesystem RunStore foundation with top-level manifests and JSONL registries;
 - runs as concrete storage/execution instances distinct from workflow IDs;
-- same-directory atomic writes for JSON/JSONL storage files.
+- same-directory atomic writes for JSON/JSONL storage files;
+- initial StageKind vocabulary for alpha workflow stages;
+- declarative BackendOperation contracts and registry-based backend capability
+  validation;
+- declarative fake backend operation contracts without execution behavior.
 
 ## Implementation state
 
@@ -91,19 +95,34 @@ TASK-004 adds the first filesystem storage foundation:
 - SHA-256 file checksum helper;
 - storage import-isolation and registry/run-store tests.
 
+TASK-005 adds the first backend operation contract foundation:
+
+- `src/molsemble/workflow/stage_kinds.py`;
+- `src/molsemble/backends/base.py`;
+- `src/molsemble/backends/registry.py`;
+- `src/molsemble/backends/fake/__init__.py`;
+- `StageKind` values for conformer generation, geometry optimization, and
+  single-point calculation;
+- declarative `BackendOperation` contracts;
+- in-memory `BackendOperationRegistry` with duplicate detection, lookup,
+  StageKind filtering, and StageRecord validation;
+- declarative fake backend operation contracts for `fake.generate_conformers`,
+  `fake.optimize`, and `fake.single_point`;
+- backend/workflow import-isolation and registry/contract tests.
+
 The package still has no chemistry workflow execution. It does not implement
-workflow planning, backend contracts, RDKit backend, ORCA backend, fake backend,
+workflow planning, executable fake backend behavior, RDKit backend, ORCA backend,
 real CLI behavior, job expansion, attempt directories, artifact/product
 registration during execution, restart/resume policy, or exports.
 
-Validation results for TASK-004 in the assistant environment:
+Validation results for TASK-005 in the assistant environment:
 
 ```bash
 PYTHONPATH=src python -m pytest -q
-python -m compileall -q src tests
+PYTHONPATH=src python -m compileall -q src tests
 ```
 
-These commands passed with `60 passed` and successful bytecode compilation.
+These commands passed with `82 passed` and successful bytecode compilation.
 `python -m ruff check src tests` could not be run in the assistant container
 because Ruff was not installed there. `python -m pip check` reported an unrelated
 global MoviePy/Pillow conflict in the assistant container. Run the full standard
@@ -111,19 +130,21 @@ validation locally before release-oriented work.
 
 ## Current focus
 
-TASK-004 is complete and accepted for the current direct-to-`dev` private
-pre-alpha workflow. The next step is to select and specify TASK-005. The likely
-next foundation task is the backend-operation contract and fake backend, unless
-a small storage cleanup task is selected first.
+TASK-005 is complete and accepted for the current direct-to-`dev` private
+pre-alpha workflow. The next step is to select and specify TASK-006. The likely
+next foundation task is a workflow-planning skeleton that uses StageKind and
+BackendOperationRegistry contracts to validate stages and prepare job expansion,
+unless a smaller backend-contract cleanup task is selected first.
 
 ## Next planned work
 
-1. Commit or amend the completed TASK-004 changes on `dev` if not already done.
-2. Choose TASK-005, likely Phase 4 backend operation contract and fake backend.
+1. Commit or amend the completed TASK-005 changes on `dev` if not already done.
+2. Choose TASK-006, likely the first workflow planner/dependency-validation
+   foundation.
 
 ## Known blockers
 
-None for TASK-004 storage-foundation review.
+None for TASK-005 backend-contract review.
 
 ## Important alpha requirements
 
@@ -141,8 +162,23 @@ None for TASK-004 storage-foundation review.
   PyYAML, or backend modules.
 - Importing `molsemble.config` may import Pydantic and PyYAML, but must not
   import RDKit or backend modules.
+- Importing `molsemble.workflow` may import only lightweight workflow vocabulary
+  and must not import RDKit, backend implementations, storage, or config.
 - Importing `molsemble.storage` may import Pydantic-backed core/storage records,
   but must not import PyYAML, `molsemble.config`, RDKit, or backend modules.
+- Importing `molsemble.backends` may import backend contract and registry code,
+  but must not import RDKit, ORCA-specific modules, config, storage, or YAML.
+- `StageKind` currently accepts only `conformer_generation`,
+  `geometry_optimization`, and `single_point_calculation`.
+- New StageKinds require design review because they may change planning,
+  expansion, and dependency semantics.
+- `BackendOperation` is declarative and must not execute jobs or own workflow
+  policy.
+- `BackendOperationRegistry.validate_stage(...)` validates known
+  backend/operation/kind consistency and explicit product-contract consistency;
+  it is not a workflow planner.
+- Fake backend operations currently declare capabilities only; fake execution,
+  failure simulation, and restart tests remain future work.
 - `RunStore` is a storage facade for one run directory, not a workflow runner.
 - `run_id` identifies one concrete run directory/execution instance and is
   separate from local `workflow_id`.
@@ -159,9 +195,7 @@ None for TASK-004 storage-foundation review.
 - `entry_id` and `system_id` are required explicitly in alpha systems tables;
   automatic generation is deferred until a deliberate ID policy exists.
 - Restart/resume after interruption or partial failure is mandatory in alpha,
-  but is not implemented in TASK-003.
-- Fake backend tests are mandatory for engine validation later, but fake backend
-  implementation is not part of TASK-003.
+  but is not implemented yet.
 - Alpha run directories assume one writer process at a time.
 - Task work normally starts from `dev` and uses task-scoped branches, unless
   the user explicitly chooses direct-to-`dev` mode for private solo work.

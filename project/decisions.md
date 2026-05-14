@@ -502,3 +502,55 @@ assumption.
 
 Status:
 Accepted.
+
+## 2026-05-14 - Use a narrow explicit StageKind vocabulary for the first backend contracts
+
+Decision:
+The initial implemented StageKind vocabulary contains only `conformer_generation`,
+`geometry_optimization`, and `single_point_calculation`.
+
+Reason:
+These are the stage kinds required for the first alpha path and the fake backend
+contract foundation. Keeping the vocabulary small prevents premature planning
+semantics from leaking into the workflow engine. New StageKinds require design
+review because they may affect product dependencies, stage expansion, and reuse
+semantics.
+
+Status:
+Accepted.
+
+## 2026-05-14 - Keep backend operation contracts declarative before execution
+
+Decision:
+Use `BackendOperation` and `BackendOperationRegistry` as declarative capability
+contracts before implementing workflow planning or backend execution. A backend
+operation declares its backend name, operation name, StageKind, consumed and
+produced product types, setting-name categories, expected artifacts, and
+metadata. The registry validates lookup and StageRecord compatibility, but it is
+not an executor or planner.
+
+Reason:
+The workflow layer needs a stable way to ask whether a stage refers to a known
+backend operation before job expansion and attempt execution exist. Keeping the
+contract declarative prevents backend declarations from absorbing workflow
+policy, storage mutation, or execution behavior too early.
+
+Status:
+Accepted.
+
+## 2026-05-14 - Start fake backend as capability declarations only
+
+Decision:
+The first fake backend layer declares `fake.generate_conformers`, `fake.optimize`,
+and `fake.single_point` operation contracts, but does not execute jobs, create
+products/artifacts, simulate failures, or test restart behavior.
+
+Reason:
+Executable fake behavior needs planner, job, attempt, product-registration, and
+storage-context semantics that are not implemented yet. Declaring fake
+capabilities now lets backend-contract tests exist without prematurely designing
+runtime execution paths.
+
+Status:
+Accepted.
+

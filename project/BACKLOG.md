@@ -58,15 +58,26 @@ Remaining Phase 3/storage work:
 - Copying or preserving original input files.
 - Restart/reuse policy integration with the future workflow layer.
 
-### Phase 4 - Backend operation contract and fake backend
+### Phase 4 - Backend operation contract and fake backend - partially completed in TASK-005
 
-- BackendOperation interface/contract.
-- Capability registration for operations implementing existing StageKinds.
-- Backend capability registry.
-- Fake conformer generation.
-- Fake optimization.
-- Fake property calculation.
+Completed in TASK-005:
+
+- Initial `StageKind` vocabulary:
+  `conformer_generation`, `geometry_optimization`, and
+  `single_point_calculation`.
+- Declarative `BackendOperation` contract.
+- `BackendOperationRegistry` for operation registration, lookup, filtering, and
+  StageRecord validation.
+- Declarative fake backend operation contracts for conformer generation,
+  optimization, and single-point calculation.
+
+Remaining Phase 4/backend-contract work:
+
+- Executable fake conformer generation.
+- Executable fake optimization.
+- Executable fake property calculation.
 - Fake failure/partial-success behavior.
+- Backend status/error mapping during execution.
 
 ### Phase 5 - Workflow planner, executor, and restart/reuse logic
 

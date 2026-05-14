@@ -10,14 +10,16 @@ work.
 molsemble is currently pre-alpha and design-controlled. This repository contains
 project-control documents, a minimal Python package skeleton, the first
 backend-neutral core record/vocabulary layer, an initial config-loading layer,
-and an initial filesystem run-storage foundation.
+an initial filesystem run-storage foundation, and a declarative backend-operation
+contract with fake backend capability declarations.
 
 No real workflow execution functionality is implemented yet. The package can
-load workflow YAML and systems CSV/TSV inputs into validated records and can
-create/open basic run directories with manifests and JSONL registries, but it
-does not yet generate conformers, parse SMILES chemically, run ORCA, plan jobs,
-create attempt directories, resume calculations, register backend artifacts, or
-export result tables.
+load workflow YAML and systems CSV/TSV inputs into validated records, create/open
+basic run directories with manifests and JSONL registries, and validate stage
+records against declarative backend operation contracts. It does not yet generate
+conformers, parse SMILES chemically, run ORCA, plan jobs, create attempt
+directories, resume calculations, execute fake backend jobs, register backend
+artifacts, or export result tables.
 
 ## Development Setup
 
@@ -32,7 +34,7 @@ Validation commands for the current core/config layers should run through the
 same Python environment used for installation:
 
 ```bash
-python -c "import molsemble; import molsemble.core; import molsemble.config; import molsemble.storage"
+python -c "import molsemble; import molsemble.core; import molsemble.config; import molsemble.storage; import molsemble.workflow; import molsemble.backends"
 python -m pytest
 python -m ruff check src tests
 python -m pip check
@@ -74,6 +76,25 @@ workflow runner or executor. Resume/retry behavior will later reopen the same
 run directory and add new attempts for retried jobs, but TASK-004 does not yet
 implement job planning, attempt directories, backend execution, artifact
 registration, or restart policy.
+
+## Implemented Backend Contract Foundation
+
+The current package includes `molsemble.workflow.StageKind` and
+`molsemble.backends`. The implemented StageKind vocabulary is intentionally
+small: `conformer_generation`, `geometry_optimization`, and
+`single_point_calculation`.
+
+`BackendOperation` is a declarative operation contract: it records the backend
+name, operation name, StageKind, consumed/produced product types, setting-name
+categories, expected artifacts, and JSON-compatible metadata. The in-memory
+`BackendOperationRegistry` registers these contracts, supports lookup/filtering,
+and can validate that a `StageRecord` refers to a known backend operation with a
+matching StageKind and explicit product contract.
+
+The fake backend currently provides declarations only:
+`fake.generate_conformers`, `fake.optimize`, and `fake.single_point`. It does not
+yet execute fake jobs, create products/artifacts, simulate failures, or test
+restart behavior.
 
 ## First Alpha Scope
 

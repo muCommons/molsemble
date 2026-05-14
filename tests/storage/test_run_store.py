@@ -158,8 +158,6 @@ def test_run_store_open_rejects_malformed_manifest(tmp_path):
         RunStore.open(store.path)
 
 
-
-
 def test_run_store_open_rejects_missing_registry_file(tmp_path):
     """RunStore.open should reject runs missing expected registry files."""
     store = RunStore.create(

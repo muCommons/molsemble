@@ -76,7 +76,6 @@ def test_read_registry_rejects_invalid_jsonl(tmp_path):
         read_registry_records(path, record_type=EntryRecord)
 
 
-
 def test_write_registry_rejects_duplicate_ids(tmp_path):
     """Registry writers should reject duplicate record IDs when requested."""
     records = (

@@ -218,13 +218,19 @@ entry/system ID generation is deferred until a deliberate ID policy exists.
 
 ## 6. Workflow layer
 
-The `workflow/` package is the core orchestration layer.
+The `workflow/` package is the core orchestration layer. The initial
+implementation currently contains only the StageKind vocabulary.
 
-Responsibilities:
+Implemented responsibilities:
 
-- define and validate StageKinds;
+- define the initial accepted StageKinds:
+  `conformer_generation`, `geometry_optimization`, and
+  `single_point_calculation`.
+
+Planned responsibilities:
+
 - resolve product dependencies;
-- validate backend capabilities;
+- validate backend capabilities through operation registries;
 - create execution plans;
 - expand stages over systems/conformers;
 - decide reuse/invalidation;
@@ -270,20 +276,28 @@ Alpha assumes a single writer for a run directory. A concurrency/locking mechani
 
 ## 8. Backend layer
 
-The `backends/` package defines backend operation contracts and built-in backend operations.
+The `backends/` package defines backend operation contracts and built-in backend operations. The first declarative backend foundation now exists.
 
-A BackendOperation declares:
+Implemented responsibilities:
 
-- backend name;
-- operation name;
-- StageKind;
-- consumed product types;
-- produced product types;
-- required settings;
-- fingerprint-relevant settings;
-- execution-only settings;
-- expected artifacts;
-- status/error mapping.
+- `BackendOperation` declares backend name, backend-local operation name,
+  StageKind, consumed product types, produced product types, required settings,
+  fingerprint-relevant settings, execution-only settings, expected artifacts,
+  and JSON-compatible metadata;
+- `BackendOperationRegistry` registers operation contracts, rejects duplicate
+  backend/operation keys, supports lookup and StageKind filtering, and validates
+  `StageRecord` backend/operation/kind/product-contract consistency;
+- the fake backend declares three capability contracts:
+  `fake.generate_conformers`, `fake.optimize`, and `fake.single_point`.
+
+Planned responsibilities:
+
+- executable fake backend behavior;
+- internal operation declarations;
+- RDKit operation declarations and implementation;
+- ORCA operation declarations and implementation;
+- backend status/error mapping;
+- product/artifact creation during execution.
 
 Alpha built-in backend groups:
 
@@ -311,7 +325,13 @@ Internal operations should use the same Product/Artifact/Status machinery where 
 
 The fake backend is required for testing architecture.
 
-It should provide deterministic operations such as:
+Currently implemented fake operation declarations:
+
+- `fake.generate_conformers` for `conformer_generation`;
+- `fake.optimize` for `geometry_optimization`;
+- `fake.single_point` for `single_point_calculation`.
+
+Future executable fake behavior should provide deterministic operations such as:
 
 - fake conformer generation;
 - fake optimization;
@@ -427,6 +447,7 @@ Normal tests should cover:
 
 - core records;
 - config loading;
+- StageKind and backend-operation contracts;
 - workflow planning;
 - fake backend execution;
 - storage/manifests/registries;

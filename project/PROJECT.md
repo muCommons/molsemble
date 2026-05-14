@@ -32,10 +32,13 @@ molsemble is:
 
 
 Current pre-alpha implementation includes the project-control layer, package
-skeleton, backend-neutral core records, structural config loading, and an
-initial filesystem run-storage foundation. The storage foundation can create and
-open basic run directories with manifests and JSONL registries, but it does not
-yet execute workflows or implement restart policy.
+skeleton, backend-neutral core records, structural config loading, an initial
+filesystem run-storage foundation, and a declarative backend-operation contract
+with fake backend capability declarations. The storage foundation can create and
+open basic run directories with manifests and JSONL registries, and the backend
+foundation can validate stage records against registered operation contracts,
+but the package does not yet plan or execute workflows, create attempts, execute
+fake jobs, or implement restart policy.
 
 ## What molsemble is not
 

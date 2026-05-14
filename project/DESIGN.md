@@ -161,7 +161,26 @@ operation: opt
 
 Same StageKind does not imply scientific equivalence. xTB and ORCA may both implement geometry optimization, but their Products must preserve backend, method, settings, and provenance.
 
+The initial implemented StageKind vocabulary is intentionally narrow:
+
+- `conformer_generation`
+- `geometry_optimization`
+- `single_point_calculation`
+
 Alpha uses `single_point_calculation` for ORCA SP-style electronic-structure calculations from an existing geometry. That stage kind can produce energy and electronic-structure artifacts such as GBW and Molden files. It should not be called `wavefunction_generation` in alpha because the stage is broader than generating a `.wfn`-style file.
+
+A BackendOperation contract is declarative. It records capability information
+such as backend name, backend-local operation name, StageKind, consumed and
+produced Product types, expected Artifact types, and setting-name categories. It
+is not an executor and should not create files, run programs, or decide global
+workflow policy.
+
+A backend operation registry may validate that a StageRecord refers to a known
+backend operation with a matching StageKind. If a stage explicitly declares
+`consumes` or `produces`, those product contracts must agree with the registered
+operation. Empty stage product tuples may be used as an omitted contract at this
+layer so later workflow planning can fill or check the product contract from the
+registered operation.
 
 ## 5. Workflow configuration semantics
 
@@ -391,10 +410,15 @@ The workflow engine owns:
 
 - global workflow planning;
 - stage ordering and product dependencies;
+- backend capability validation through operation registries;
 - restart/reuse/invalidation policy;
 - provenance indexing;
 - downstream blocking;
 - export policy.
+
+The first backend foundation is declarative only. It defines operation contracts
+and fake backend capability declarations, but it does not yet execute jobs,
+create attempts, register products/artifacts, or simulate backend failures.
 
 ## 11. ORCA parsing and artifact stance
 
@@ -483,7 +507,7 @@ Core tests should cover:
 
 External tests should be optional and marked, for example `external_orca`.
 
-A fake backend is required from the beginning to prove workflow semantics, fan-out, attempts, restart, invalidation, status propagation, and architecture extensibility.
+A fake backend is required to prove workflow semantics, fan-out, attempts, restart, invalidation, status propagation, and architecture extensibility. The current fake backend layer declares operation capabilities only; executable fake behavior remains future workflow/execution work.
 
 ## 15. Documentation principles
 
