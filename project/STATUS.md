@@ -2,10 +2,10 @@
 
 ## Current phase
 
-TASK-005 backend operation contract and fake backend declarations completed and
-code-reviewed. Current private pre-alpha workflow is chat-led direct-to-`dev`:
-accepted task patches may be committed directly to `dev` as atomic task commits
-or amended before the next task starts.
+TASK-006 workflow planning skeleton completed and code-reviewed. Current private
+pre-alpha workflow is chat-led direct-to-`dev`: accepted task patches may be
+committed directly to `dev` as atomic task commits or amended before the next
+task starts.
 
 ## Design state
 
@@ -38,7 +38,10 @@ Accepted design areas:
 - initial StageKind vocabulary for alpha workflow stages;
 - declarative BackendOperation contracts and registry-based backend capability
   validation;
-- declarative fake backend operation contracts without execution behavior.
+- declarative fake backend operation contracts without execution behavior;
+- in-memory workflow planning with backend-resolved stages;
+- coarse upstream ProductType availability validation before exact dependency
+  resolution.
 
 ## Implementation state
 
@@ -110,19 +113,36 @@ TASK-005 adds the first backend operation contract foundation:
   `fake.optimize`, and `fake.single_point`;
 - backend/workflow import-isolation and registry/contract tests.
 
-The package still has no chemistry workflow execution. It does not implement
-workflow planning, executable fake backend behavior, RDKit backend, ORCA backend,
-real CLI behavior, job expansion, attempt directories, artifact/product
-registration during execution, restart/resume policy, or exports.
+TASK-006 adds the first workflow planning skeleton:
 
-Validation results for TASK-005 in the assistant environment:
+- `src/molsemble/workflow/errors.py`;
+- `src/molsemble/workflow/planner.py`;
+- `WorkflowPlanningError`;
+- behavior-light immutable `ResolvedStage` records;
+- immutable `WorkflowPlan` records;
+- `build_workflow_plan(...)` for resolving WorkflowRecord/StageRecord inputs
+  against a `BackendOperationRegistry`;
+- canonical stage ordering by `StageRecord.index`;
+- workflow/stage identity and index validation;
+- backend operation compatibility validation through the registry;
+- effective consumes/produces contract resolution;
+- coarse upstream ProductType availability validation;
+- workflow planner and import-isolation tests.
+
+The package still has no chemistry workflow execution. It does not implement
+executable fake backend behavior, RDKit backend, ORCA backend, real CLI behavior,
+job expansion, attempt directories, artifact/product registration during
+execution, restart/resume policy, exact dependency/producer selection, or
+exports.
+
+Validation results for TASK-006 in the assistant environment:
 
 ```bash
 PYTHONPATH=src python -m pytest -q
 PYTHONPATH=src python -m compileall -q src tests
 ```
 
-These commands passed with `82 passed` and successful bytecode compilation.
+These commands passed with `98 passed` and successful bytecode compilation.
 `python -m ruff check src tests` could not be run in the assistant container
 because Ruff was not installed there. `python -m pip check` reported an unrelated
 global MoviePy/Pillow conflict in the assistant container. Run the full standard
@@ -130,21 +150,20 @@ validation locally before release-oriented work.
 
 ## Current focus
 
-TASK-005 is complete and accepted for the current direct-to-`dev` private
-pre-alpha workflow. The next step is to select and specify TASK-006. The likely
-next foundation task is a workflow-planning skeleton that uses StageKind and
-BackendOperationRegistry contracts to validate stages and prepare job expansion,
-unless a smaller backend-contract cleanup task is selected first.
+TASK-006 is complete and accepted for the current direct-to-`dev` private
+pre-alpha workflow. The next step is to select and specify TASK-007. The likely
+next foundation task is an execution-plan or job-expansion skeleton using
+`WorkflowPlan`, unless a smaller workflow-planner cleanup task is selected
+first.
 
 ## Next planned work
 
-1. Commit or amend the completed TASK-005 changes on `dev` if not already done.
-2. Choose TASK-006, likely the first workflow planner/dependency-validation
-   foundation.
+1. Commit or amend the completed TASK-006 changes on `dev` if not already done.
+2. Choose TASK-007, likely the first execution-plan or job-expansion foundation.
 
 ## Known blockers
 
-None for TASK-005 backend-contract review.
+None for TASK-006 workflow-planner review.
 
 ## Important alpha requirements
 
@@ -164,6 +183,9 @@ None for TASK-005 backend-contract review.
   import RDKit or backend modules.
 - Importing `molsemble.workflow` may import only lightweight workflow vocabulary
   and must not import RDKit, backend implementations, storage, or config.
+- Importing `molsemble.workflow.planner` may import backend contract/registry
+  classes, but must not import runtime-heavy backend implementations, config,
+  storage, YAML, RDKit, or ORCA-specific modules.
 - Importing `molsemble.storage` may import Pydantic-backed core/storage records,
   but must not import PyYAML, `molsemble.config`, RDKit, or backend modules.
 - Importing `molsemble.backends` may import backend contract and registry code,
@@ -179,6 +201,14 @@ None for TASK-005 backend-contract review.
   it is not a workflow planner.
 - Fake backend operations currently declare capabilities only; fake execution,
   failure simulation, and restart tests remain future work.
+- `build_workflow_plan(...)` creates an in-memory resolved plan and must not
+  mutate storage, create jobs or attempts, or execute backends.
+- `ResolvedStage` is a behavior-light data container that stores the original
+  StageRecord, matched BackendOperation, and effective ProductType contracts.
+- `StageRecord.index` defines canonical top-level stage order, not a full
+  dependency graph.
+- Current workflow planning checks only coarse upstream ProductType availability;
+  exact producer selection and fan-out dependency resolution remain future work.
 - `RunStore` is a storage facade for one run directory, not a workflow runner.
 - `run_id` identifies one concrete run directory/execution instance and is
   separate from local `workflow_id`.

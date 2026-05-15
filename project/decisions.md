@@ -554,3 +554,55 @@ runtime execution paths.
 Status:
 Accepted.
 
+## 2026-05-15 - Use ResolvedStage as a behavior-light planning container
+
+Decision:
+The workflow planner stores backend-resolved stages as immutable `ResolvedStage`
+records containing the original `StageRecord`, the matched `BackendOperation`,
+and effective consumed/produced ProductTypes. Planner logic remains in functions
+such as `build_workflow_plan(...)` rather than on `ResolvedStage` methods.
+
+Reason:
+The planner needs a readable resolved-stage representation without turning stage
+records into smart workflow objects too early. Storing the matched operation in
+an in-memory plan avoids repeated registry lookups and makes the plan a stable
+snapshot of resolved capabilities. If plan serialization is added later, it can
+serialize operation keys and effective contracts rather than Python object
+identity.
+
+Status:
+Accepted.
+
+## 2026-05-15 - Treat StageRecord.index as canonical order, not a dependency graph
+
+Decision:
+`StageRecord.index` defines deterministic top-level workflow order. The planner
+canonicalizes stages by index and rejects duplicate or non-contiguous indexes,
+but index order alone is not treated as a complete DAG or exact dependency
+selector.
+
+Reason:
+A stable stage order is useful for validation, provenance, and later expansion.
+However, branching and fan-out workflows can have several earlier producers for a
+ProductType, so exact producer selection needs explicit dependency-resolution
+semantics later.
+
+Status:
+Accepted.
+
+## 2026-05-15 - Use coarse product availability before exact dependency resolution
+
+Decision:
+The first workflow planner validates only coarse upstream ProductType
+availability: every consumed ProductType must be produced by at least one earlier
+resolved stage. It does not choose the exact upstream product instance or exact
+producer stage.
+
+Reason:
+This catches obviously invalid workflows without introducing premature job,
+product-instance, selector, or fan-out semantics. Exact dependency resolution can
+be implemented after the planner, storage, and job-expansion boundaries are more
+stable.
+
+Status:
+Accepted.

@@ -1,0 +1,100 @@
+"""Import-isolation tests for workflow modules."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import textwrap
+
+
+def test_import_molsemble_workflow_does_not_import_runtime_modules() -> None:
+    """Workflow vocabulary import should not import backend or I/O modules."""
+    code = """
+    import json
+    import sys
+
+    import molsemble.workflow
+
+    forbidden = sorted(
+        module_name
+        for module_name in sys.modules
+        if (
+            module_name == 'yaml'
+            or module_name.startswith('yaml.')
+            or module_name == 'rdkit'
+            or module_name.startswith('rdkit.')
+            or module_name == 'molsemble.backends'
+            or module_name.startswith('molsemble.backends.')
+            or module_name == 'molsemble.config'
+            or module_name.startswith('molsemble.config.')
+            or module_name == 'molsemble.storage'
+            or module_name.startswith('molsemble.storage.')
+        )
+    )
+    payload = {
+        'stage_kind_ok': bool(molsemble.workflow.StageKind),
+        'forbidden': forbidden,
+    }
+    print(json.dumps(payload))
+    assert forbidden == [], forbidden
+    """
+
+    result = subprocess.run(
+        [sys.executable, '-c', textwrap.dedent(code)],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
+    payload = json.loads(result.stdout)
+    assert payload['stage_kind_ok'] is True
+    assert payload['forbidden'] == []
+
+
+def test_import_workflow_planner_does_not_import_runtime_modules() -> None:
+    """Planner import may use backend contracts but not runtime-heavy modules."""
+    code = """
+    import json
+    import sys
+
+    import molsemble.workflow.planner
+
+    forbidden = sorted(
+        module_name
+        for module_name in sys.modules
+        if (
+            module_name == 'yaml'
+            or module_name.startswith('yaml.')
+            or module_name == 'rdkit'
+            or module_name.startswith('rdkit.')
+            or module_name == 'molsemble.config'
+            or module_name.startswith('molsemble.config.')
+            or module_name == 'molsemble.storage'
+            or module_name.startswith('molsemble.storage.')
+            or module_name == 'molsemble.backends.fake'
+            or module_name.startswith('molsemble.backends.fake.')
+            or module_name == 'molsemble.backends.orca'
+            or module_name.startswith('molsemble.backends.orca.')
+            or module_name == 'molsemble.backends.rdkit'
+            or module_name.startswith('molsemble.backends.rdkit.')
+        )
+    )
+    payload = {
+        'planner_ok': bool(molsemble.workflow.planner.WorkflowPlan),
+        'forbidden': forbidden,
+    }
+    print(json.dumps(payload))
+    assert forbidden == [], forbidden
+    """
+
+    result = subprocess.run(
+        [sys.executable, '-c', textwrap.dedent(code)],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
+    payload = json.loads(result.stdout)
+    assert payload['planner_ok'] is True
+    assert payload['forbidden'] == []

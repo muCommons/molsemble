@@ -48,12 +48,13 @@ src/molsemble/
 
   workflow/
     __init__.py
+    errors.py
     stage_kinds.py
-    workflow.py
     planner.py
-    executor.py
-    dependencies.py
-    reuse.py
+    workflow.py      # later, if a dedicated workflow-service module is needed
+    executor.py      # later
+    dependencies.py  # later
+    reuse.py         # later
 
   storage/
     __init__.py
@@ -146,7 +147,13 @@ Important distinction:
   RDKit, or backend modules.
 - Importing `molsemble.config` may import Pydantic and PyYAML, but must not
   import RDKit or backend modules.
-- Importing `molsemble.workflow` or `molsemble.storage` must not import RDKit.
+- Importing `molsemble.workflow` must import only lightweight workflow
+  vocabulary and must not import RDKit, backend implementations, config, storage,
+  or YAML.
+- Importing `molsemble.workflow.planner` may import backend contract/registry
+  classes, but must not import runtime-heavy backend implementations, config,
+  storage, YAML, RDKit, or ORCA-specific modules.
+- Importing `molsemble.storage` must not import RDKit.
 - Importing `molsemble.storage` may import Pydantic-backed core/storage records,
   but must not import PyYAML, `molsemble.config`, RDKit, or backend modules.
 - Core records must not contain RDKit molecule objects.
@@ -218,26 +225,37 @@ entry/system ID generation is deferred until a deliberate ID policy exists.
 
 ## 6. Workflow layer
 
-The `workflow/` package is the core orchestration layer. The initial
-implementation currently contains only the StageKind vocabulary.
+The `workflow/` package is the core orchestration layer. The current
+implementation contains the StageKind vocabulary and the first workflow-planning
+skeleton.
 
 Implemented responsibilities:
 
 - define the initial accepted StageKinds:
   `conformer_generation`, `geometry_optimization`, and
-  `single_point_calculation`.
+  `single_point_calculation`;
+- provide `WorkflowPlanningError`;
+- provide behavior-light immutable `ResolvedStage` records;
+- provide immutable `WorkflowPlan` records;
+- build in-memory workflow plans with `build_workflow_plan(...)`;
+- validate workflow/stage identity and canonical stage indexes;
+- validate backend capability compatibility through operation registries;
+- resolve effective consumes/produces contracts;
+- perform coarse upstream ProductType availability checks.
 
 Planned responsibilities:
 
-- resolve product dependencies;
-- validate backend capabilities through operation registries;
+- exact product dependency resolution and producer selection;
 - create execution plans;
 - expand stages over systems/conformers;
 - decide reuse/invalidation;
 - coordinate execution;
 - propagate statuses and blocking behavior.
 
-The workflow layer must not contain ORCA-specific or RDKit-specific logic.
+The workflow layer must not contain ORCA-specific or RDKit-specific logic. The
+package-level `molsemble.workflow` import should remain lightweight; the planner
+module may depend on backend contract/registry classes but not on backend runtime
+implementations.
 
 Alpha execution can use stage-barrier execution. Advanced scheduling is post-alpha.
 

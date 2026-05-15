@@ -10,16 +10,18 @@ work.
 molsemble is currently pre-alpha and design-controlled. This repository contains
 project-control documents, a minimal Python package skeleton, the first
 backend-neutral core record/vocabulary layer, an initial config-loading layer,
-an initial filesystem run-storage foundation, and a declarative backend-operation
-contract with fake backend capability declarations.
+an initial filesystem run-storage foundation, a declarative backend-operation
+contract with fake backend capability declarations, and a first workflow-planning
+skeleton.
 
 No real workflow execution functionality is implemented yet. The package can
 load workflow YAML and systems CSV/TSV inputs into validated records, create/open
-basic run directories with manifests and JSONL registries, and validate stage
-records against declarative backend operation contracts. It does not yet generate
-conformers, parse SMILES chemically, run ORCA, plan jobs, create attempt
-directories, resume calculations, execute fake backend jobs, register backend
-artifacts, or export result tables.
+basic run directories with manifests and JSONL registries, validate stage records
+against declarative backend operation contracts, and build in-memory workflow
+plans with resolved stage contracts. It does not yet generate conformers, parse
+SMILES chemically, run ORCA, expand jobs, create attempt directories, resume
+calculations, execute fake backend jobs, register backend artifacts, or export
+result tables.
 
 ## Development Setup
 
@@ -34,7 +36,7 @@ Validation commands for the current core/config layers should run through the
 same Python environment used for installation:
 
 ```bash
-python -c "import molsemble; import molsemble.core; import molsemble.config; import molsemble.storage; import molsemble.workflow; import molsemble.backends"
+python -c "import molsemble; import molsemble.core; import molsemble.config; import molsemble.storage; import molsemble.workflow; import molsemble.backends; import molsemble.workflow.planner"
 python -m pytest
 python -m ruff check src tests
 python -m pip check
@@ -95,6 +97,22 @@ The fake backend currently provides declarations only:
 `fake.generate_conformers`, `fake.optimize`, and `fake.single_point`. It does not
 yet execute fake jobs, create products/artifacts, simulate failures, or test
 restart behavior.
+
+## Implemented Workflow Planning Foundation
+
+The current package includes `molsemble.workflow.planner`, which can resolve a
+`WorkflowRecord` plus `StageRecord` objects against a
+`BackendOperationRegistry`. `build_workflow_plan(...)` returns an in-memory
+`WorkflowPlan` with behavior-light `ResolvedStage` records containing the
+original stage, matched backend operation, and effective consumed/produced
+ProductTypes.
+
+The planner canonicalizes stage order by `StageRecord.index`, validates stage
+identity and index consistency, checks backend-operation compatibility, fills
+omitted stage product contracts from backend operation declarations, and performs
+a coarse upstream ProductType availability check. It does not yet expand jobs,
+select exact producer product instances, create attempts, mutate `RunStore`, or
+execute backends.
 
 ## First Alpha Scope
 

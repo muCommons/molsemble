@@ -136,6 +136,23 @@ Active workflow snapshots should not be mutated in place during execution. Resta
 
 For alpha, product dependencies should only refer to earlier stages or declared workflow inputs. Cyclic dependencies are invalid.
 
+The first workflow-planning implementation resolves a workflow into an in-memory
+`WorkflowPlan`. It validates StageRecord identity and ordering, resolves each
+stage against the backend operation registry, and creates behavior-light
+`ResolvedStage` records containing the original stage, matched backend operation,
+and effective consumed/produced ProductTypes. This is a validation/resolution
+step, not execution.
+
+`StageRecord.index` defines canonical top-level workflow order. It is not a full
+DAG and does not by itself select exact upstream producer products. This keeps
+stage ordering deterministic while leaving precise fan-out and product-selector
+semantics for later dependency-resolution work.
+
+The initial planner performs only a coarse upstream ProductType availability
+check: a stage may consume a ProductType only if an earlier resolved stage
+produces that ProductType. If several earlier stages produce the same
+ProductType, the current planner does not choose among them.
+
 ## 4. StageKind / Backend / BackendOperation
 
 A StageKind is an abstract workflow operation type. A BackendOperation is a concrete implementation of a StageKind by a Backend.
@@ -179,8 +196,8 @@ A backend operation registry may validate that a StageRecord refers to a known
 backend operation with a matching StageKind. If a stage explicitly declares
 `consumes` or `produces`, those product contracts must agree with the registered
 operation. Empty stage product tuples may be used as an omitted contract at this
-layer so later workflow planning can fill or check the product contract from the
-registered operation.
+layer. The workflow planner fills omitted product contracts from the registered
+operation while preserving explicit valid contracts.
 
 ## 5. Workflow configuration semantics
 
@@ -415,6 +432,10 @@ The workflow engine owns:
 - provenance indexing;
 - downstream blocking;
 - export policy.
+
+The current workflow-planning foundation validates and resolves stage contracts
+but does not expand jobs, execute operations, create attempts, register
+products/artifacts, or mutate storage.
 
 The first backend foundation is declarative only. It defines operation contracts
 and fake backend capability declarations, but it does not yet execute jobs,
