@@ -815,3 +815,24 @@ separation between dependency semantics, readiness, and traversal.
 Status:
 Accepted.
 
+
+## 2026-05-15 - Use WorkflowReadinessFrontier for input-readiness only
+
+Decision:
+The workflow layer uses `WorkflowReadinessFrontier` as an in-memory
+input-readiness snapshot over a `WorkflowDependencyPlan` and a
+`ProductAvailabilityIndex`. The frontier contains `StageTargetReadiness` records
+for current stage-target pairs and `InputProductRequirement` records for consumed
+ProductTypes. Readiness uses exact target-aware product availability and the
+producer stage selected by dependency resolution.
+
+Reason:
+Job expansion needs to know which stage-target pairs have their required inputs
+available, but that question is distinct from job creation, job identity, input
+product selection, storage-backed registration, output/reuse suppression, backend
+execution, and scheduler traversal. Keeping readiness as a pure query layer
+preserves the accepted separation between dependency semantics, readiness, and
+traversal.
+
+Status:
+Accepted.

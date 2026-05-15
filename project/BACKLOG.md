@@ -95,7 +95,7 @@ Remaining Phase 4/backend-contract work:
 - Fake failure/partial-success behavior.
 - Backend status/error mapping during execution.
 
-### Phase 5 - Workflow planner, executor, traversal, and restart/reuse logic - partially completed in TASK-006, TASK-007, TASK-010, TASK-011, and TASK-012
+### Phase 5 - Workflow planner, executor, traversal, and restart/reuse logic - partially completed in TASK-006, TASK-007, TASK-010, TASK-011, TASK-012, and TASK-013
 
 Completed in TASK-006:
 
@@ -159,20 +159,33 @@ Completed in TASK-012:
 - Explicit exclusion of unsupported scopes such as job-scoped raw output bundles
   from target-aware availability lookup.
 
+Completed in TASK-013:
+
+- `InputProductRequirement` records for selected producer-stage input
+  requirements.
+- `StageTargetReadiness` records for input-readiness of one stage-target pair.
+- `WorkflowReadinessFrontier` as an input-readiness snapshot over a
+  `WorkflowDependencyPlan` and `ProductAvailabilityIndex`.
+- `build_workflow_readiness_frontier(...)` for all current stage-target pairs.
+- Ready/blocked stage-target queries and stage/target lookup helpers.
+- Input-readiness calculation using selected producer stages from strict or
+  pipeline dependency resolution and exact target-aware product availability.
+- Explicit separation from job expansion, product-instance choice,
+  output/reuse suppression, storage mutation, backend execution, and traversal.
+
 Remaining Phase 5/workflow execution work, in preferred order:
 
-1. Job readiness/frontier model for currently runnable stage-target pairs.
-2. Initial job expansion for currently available targets.
-3. Storage-backed job registration and deterministic job/path naming.
-4. Attempt context, attempt manifests, and attempt directory creation.
-5. Executable fake conformer generation, optimization, and single-point
+1. Initial job expansion for currently ready stage-target pairs.
+2. Storage-backed job registration and deterministic job/path naming.
+3. Attempt context, attempt manifests, and attempt directory creation.
+4. Executable fake conformer generation, optimization, and single-point
    operations.
-6. Product and artifact registration from fake attempts.
-7. Executor loop with `stage_barrier` traversal as the first implemented policy.
-8. Restart/reuse/invalidation foundation independent of traversal policy.
-9. Fake failure and partial-success resume tests.
-10. `system_major` traversal policy as an end-alpha stretch task or first
-    execution-polish task after alpha.
+5. Product and artifact registration from fake attempts.
+6. Executor loop with `stage_barrier` traversal as the first implemented policy.
+7. Restart/reuse/invalidation foundation independent of traversal policy.
+8. Fake failure and partial-success resume tests.
+9. `system_major` traversal policy as an end-alpha stretch task or first
+   execution-polish task after alpha.
 
 Remaining additional workflow semantics:
 

@@ -198,6 +198,15 @@ Unsupported scopes such as job-scoped raw output bundles do not participate in
 this target-aware lookup. This is not exact dependency selection, readiness
 calculation, storage reading, product registration, or executor traversal.
 
+The workflow layer also includes an input-readiness frontier over a
+`WorkflowDependencyPlan` and `ProductAvailabilityIndex`.
+`WorkflowReadinessFrontier` contains `StageTargetReadiness` records for current
+stage-target pairs and `InputProductRequirement` records for consumed input
+ProductTypes. It answers whether each stage-target pair has all required input
+products available, using the producer stage selected by dependency resolution.
+It is not job expansion, job identity, product-instance choice, output/reuse
+suppression, storage mutation, backend execution, or scheduler traversal.
+
 The first alpha may implement only a simple stage-barrier traversal policy:
 finish ready work for one stage across the available dataset before moving to
 the next stage. The architecture must nevertheless remain compatible with a
@@ -509,9 +518,11 @@ The workflow engine owns:
 
 The current workflow-planning foundation validates and resolves stage contracts
 and can resolve stage-level ProductType dependencies under explicit strict or
-pipeline policies. It does not expand jobs, execute operations, create attempts,
-register products/artifacts, resolve exact product-instance dependencies, or
-mutate storage.
+pipeline policies. It can also build target catalogs, target-aware product
+availability indexes, and input-readiness frontiers for current stage-target
+pairs. It does not expand jobs, execute operations, create attempts, register
+products/artifacts, choose exact input products among multiple matches, decide
+reuse/output suppression, or mutate storage.
 
 The first backend foundation is declarative only. It defines operation contracts
 and fake backend capability declarations, but it does not yet execute jobs,

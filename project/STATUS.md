@@ -2,8 +2,8 @@
 
 ## Current phase
 
-TASK-012 product-instance availability lookup completed after TASK-011
-traversal-neutral target catalog.
+TASK-013 job readiness/frontier model completed after TASK-012
+product-instance availability lookup.
 Current private pre-alpha workflow is chat-led direct-to-`dev`: accepted task patches may be
 committed directly to `dev` as atomic task commits or amended before the next
 task starts.
@@ -57,7 +57,9 @@ Accepted design areas:
   identities;
 - traversal-neutral target catalog over entries, systems, and conformers;
 - target-aware product availability lookup over known product records and a
-  target catalog.
+  target catalog;
+- input-readiness frontier over workflow dependencies, current targets, and
+  product availability.
 
 ## Implementation state
 
@@ -216,14 +218,31 @@ TASK-012 adds product-instance availability lookup:
   raw output bundles;
 - workflow availability and import-isolation tests.
 
+TASK-013 adds the job readiness/frontier model:
+
+- `src/molsemble/workflow/readiness.py`;
+- immutable `InputProductRequirement` records for one consumed ProductType and
+  selected producer stage;
+- immutable `StageTargetReadiness` records for one stage-target pair;
+- immutable `WorkflowReadinessFrontier` records over a `WorkflowDependencyPlan`
+  and `ProductAvailabilityIndex`;
+- `build_workflow_readiness_frontier(...)` for all current stage-target pairs;
+- no-input stage-target readiness;
+- input-readiness calculation for consuming stages using exact target-aware
+  product availability and the selected producer stage from dependency
+  resolution;
+- ready/blocked, stage, and target query helpers;
+- validation and import-isolation tests.
+
 The package still has no chemistry workflow execution. It does not implement
 executable fake backend behavior, RDKit backend, ORCA backend, real CLI behavior,
-job expansion, attempt directories, artifact/product registration during
-execution, restart/resume policy, explicit dependency selectors, exact
-product-instance dependency resolution, job readiness/frontier calculation, or
+job expansion, `JobRecord` creation from readiness records, attempt directories,
+artifact/product registration during execution, restart/resume policy, explicit
+dependency selectors, exact product-instance dependency resolution, input-product
+choice among multiple matches, output/reuse suppression, executor traversal, or
 exports.
 
-Validation results for TASK-012 in the assistant environment:
+Validation results for TASK-013 in the assistant environment:
 
 ```bash
 PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q
@@ -231,7 +250,7 @@ PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest tests/workflow 
 PYTHONPATH=src python -m compileall -q src tests
 ```
 
-These commands passed with `153 passed`, `63 passed` for workflow tests, and
+These commands passed with `165 passed`, `75 passed` for workflow tests, and
 successful bytecode compilation.
 `python -m ruff check src tests` could not be run in the assistant container
 because Ruff was not installed there. `python -m pip check` reported an
@@ -240,22 +259,23 @@ full standard validation locally before release-oriented work.
 
 ## Current focus
 
-TASK-012 is complete and accepted for the current direct-to-`dev` private
-pre-alpha workflow. The next implementation task should add a job
-readiness/frontier model over workflow dependencies, targets, and product
-availability rather than an executor.
+TASK-013 is complete and accepted for the current direct-to-`dev` private
+pre-alpha workflow. The next implementation task should add initial job expansion
+from ready stage-target pairs rather than storage-backed execution or fake backend
+runtime behavior.
 
 ## Next planned work
 
-1. Commit or amend the completed TASK-012 product-availability task on `dev` if
-   not already done.
-2. Start TASK-013 as a code task for job readiness/frontier modeling over
-   currently known targets and products, without job expansion, storage-backed
-   job registration, executor traversal, or fake backend execution.
+1. Commit or amend the completed TASK-013 readiness-frontier task on `dev` if not
+   already done.
+2. Start TASK-014 as a code task for initial job expansion over ready
+   stage-target pairs, without storage-backed job registration, attempt
+   directories, executor traversal, fake backend execution, product/artifact
+   registration, or restart/reuse logic.
 
 ## Known blockers
 
-None for TASK-012 product-instance availability lookup.
+None for TASK-013 job readiness/frontier modeling.
 
 ## Important alpha requirements
 
@@ -289,10 +309,15 @@ None for TASK-012 product-instance availability lookup.
   records, product/status vocabulary, workflow errors, and target-catalog
   records, but must not import backend implementations, config, storage, YAML,
   RDKit, ORCA-specific modules, or CLI code.
-- Future `molsemble.workflow.readiness` and `molsemble.workflow.traversal`
-  modules should remain traversal/execution planning helpers and must not import
-  runtime-heavy backend implementations, config, storage, YAML, RDKit, or
-  ORCA-specific modules unless a later task explicitly changes that boundary.
+- Importing `molsemble.workflow.readiness` may import workflow dependency plans,
+  planner records, target-catalog records, product availability indexes,
+  backend-neutral product records/vocabulary, and workflow errors, but must not
+  import runtime-heavy backend implementations, config, storage, YAML, RDKit,
+  ORCA-specific modules, or CLI code.
+- Future `molsemble.workflow.traversal` modules should remain traversal/execution
+  planning helpers and must not import runtime-heavy backend implementations,
+  config, storage, YAML, RDKit, or ORCA-specific modules unless a later task
+  explicitly changes that boundary.
 - Importing `molsemble.storage` may import Pydantic-backed core/storage records,
   but must not import PyYAML, `molsemble.config`, RDKit, or backend modules.
 - Importing `molsemble.backends` may import backend contract and registry code,
@@ -349,6 +374,10 @@ None for TASK-012 product-instance availability lookup.
   treats only `ProductStatus.AVAILABLE` as available.
 - Unsupported product scopes such as job-scoped raw output bundles do not
   participate in target-aware availability lookup.
+- `WorkflowReadinessFrontier` is an input-readiness snapshot over a
+  `WorkflowDependencyPlan` and a `ProductAvailabilityIndex`; it does not create
+  jobs, choose exact inputs among multiple matching products, decide reuse/output
+  suppression, mutate storage, execute backends, or choose scheduler traversal.
 - Explicit YAML dependency selectors and fan-out/product-selector semantics
   remain future work.
 - `RunStore` is a storage facade for one run directory, not a workflow runner.

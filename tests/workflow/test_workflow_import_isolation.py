@@ -238,3 +238,53 @@ def test_import_workflow_availability_does_not_import_runtime_modules() -> None:
     payload = json.loads(result.stdout)
     assert payload['availability_ok'] is True
     assert payload['forbidden'] == []
+
+
+def test_import_workflow_readiness_does_not_import_runtime_modules() -> None:
+    """Readiness frontier import should not import runtime-heavy modules."""
+    code = """
+    import json
+    import sys
+
+    import molsemble.workflow.readiness
+
+    forbidden = sorted(
+        module_name
+        for module_name in sys.modules
+        if (
+            module_name == 'yaml'
+            or module_name.startswith('yaml.')
+            or module_name == 'rdkit'
+            or module_name.startswith('rdkit.')
+            or module_name == 'molsemble.config'
+            or module_name.startswith('molsemble.config.')
+            or module_name == 'molsemble.storage'
+            or module_name.startswith('molsemble.storage.')
+            or module_name == 'molsemble.backends.fake'
+            or module_name.startswith('molsemble.backends.fake.')
+            or module_name == 'molsemble.backends.orca'
+            or module_name.startswith('molsemble.backends.orca.')
+            or module_name == 'molsemble.backends.rdkit'
+            or module_name.startswith('molsemble.backends.rdkit.')
+        )
+    )
+    payload = {
+        'readiness_ok': bool(
+            molsemble.workflow.readiness.WorkflowReadinessFrontier
+        ),
+        'forbidden': forbidden,
+    }
+    print(json.dumps(payload))
+    assert forbidden == [], forbidden
+    """
+
+    result = subprocess.run(
+        [sys.executable, '-c', textwrap.dedent(code)],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
+    payload = json.loads(result.stdout)
+    assert payload['readiness_ok'] is True
+    assert payload['forbidden'] == []

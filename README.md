@@ -13,7 +13,8 @@ backend-neutral core record/vocabulary layer, an initial config-loading layer,
 an initial filesystem run-storage foundation, a declarative backend-operation
 contract with fake backend capability, target-scope declarations, and
 product-output declarations, plus a first workflow-planning,
-dependency-resolution, target-catalog, and product-availability foundation.
+dependency-resolution, target-catalog, product-availability, and
+input-readiness frontier foundation.
 
 No real workflow execution functionality is implemented yet. The package can
 load workflow YAML and systems CSV/TSV inputs into validated records, create/open
@@ -22,12 +23,13 @@ against declarative backend operation contracts, declare logical operation
 target scopes and product-output scopes/multiplicities, build in-memory
 workflow plans with resolved stage contracts, resolve stage-level product
 dependencies with strict or pipeline policies, build traversal-neutral target
-catalogs over known entries, systems, and conformers, and query available
-product instances for exact entry/system/conformer targets. It does not yet
-generate conformers, parse SMILES chemically, run ORCA, expand jobs, create
-attempt directories, resume calculations, execute fake backend jobs, expand
-operation target scopes into jobs, register backend artifacts, resolve exact
-product-instance dependencies, compute job readiness, or export result tables.
+catalogs over known entries, systems, and conformers, query available product
+instances for exact entry/system/conformer targets, and compute an input-readiness
+frontier for stage-target pairs. It does not yet generate conformers, parse
+SMILES chemically, run ORCA, expand jobs, create attempt directories, resume
+calculations, execute fake backend jobs, expand operation target scopes into
+jobs, register backend artifacts, resolve exact product-instance dependencies,
+decide reuse or output completion, or export result tables.
 
 ## Development Setup
 
@@ -42,7 +44,7 @@ Validation commands for the current implemented layers should run through the
 same Python environment used for installation:
 
 ```bash
-python -c "import molsemble; import molsemble.core; import molsemble.config; import molsemble.storage; import molsemble.workflow; import molsemble.backends; import molsemble.workflow.planner; import molsemble.workflow.dependencies; import molsemble.workflow.targets; import molsemble.workflow.availability"
+python -c "import molsemble; import molsemble.core; import molsemble.config; import molsemble.storage; import molsemble.workflow; import molsemble.backends; import molsemble.workflow.planner; import molsemble.workflow.dependencies; import molsemble.workflow.targets; import molsemble.workflow.availability; import molsemble.workflow.readiness"
 python -m pytest
 python -m ruff check src tests
 python -m pip check
@@ -151,9 +153,22 @@ available and ignores unsupported scopes such as job-scoped raw output bundles.
 It is a query layer, not a dependency selector, readiness calculator, scheduler,
 storage reader, or executor.
 
-The workflow layer does not yet expand jobs, resolve exact product-instance
-dependencies, compute job readiness/frontiers, create attempts, mutate
-`RunStore`, execute backends, or provide explicit YAML input-selector syntax.
+The current package also includes `molsemble.workflow.readiness`, which builds
+an immutable `WorkflowReadinessFrontier` from a `WorkflowDependencyPlan` and a
+`ProductAvailabilityIndex`. The frontier contains one `StageTargetReadiness`
+record for each currently known stage-target pair covered by each stage's
+operation target scope. Consumed inputs are represented as
+`InputProductRequirement` records that preserve the selected producer stage,
+candidate producer stages, and matching available products. This is input
+readiness only: no-input stages are ready, consuming stages are ready only when
+every required ProductType has at least one matching available product, and
+blocked stage-target pairs report missing ProductTypes. The frontier also offers
+query helpers for ready/blocked records, stages, and targets.
+
+The workflow layer does not yet expand jobs, create `JobRecord` instances,
+choose one exact input product among multiple matching products, decide reuse or
+output-completion suppression, create attempts, mutate `RunStore`, execute
+backends, or provide explicit YAML input-selector syntax.
 
 ## First Alpha Scope
 

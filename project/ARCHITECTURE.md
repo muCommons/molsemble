@@ -55,7 +55,7 @@ src/molsemble/
     dependencies.py
     targets.py
     availability.py
-    readiness.py     # later: target/product-aware job readiness/frontier
+    readiness.py
     traversal.py     # later: scheduler traversal policies over ready work
     executor.py      # later
     reuse.py         # later
@@ -232,7 +232,8 @@ entry/system ID generation is deferred until a deliberate ID policy exists.
 The `workflow/` package is the core orchestration layer. The current
 implementation contains the StageKind vocabulary, the first workflow-planning
 skeleton, stage-level dependency-resolution policies, a traversal-neutral target
-catalog, and a target-aware product-availability lookup layer.
+catalog, a target-aware product-availability lookup layer, and an input-readiness
+frontier layer.
 
 Implemented responsibilities:
 
@@ -260,13 +261,18 @@ Implemented responsibilities:
 - build target-aware product availability indexes with
   `build_product_availability_index(...)`;
 - query available products by exact target, optional ProductType, and optional
-  producer stage ID.
+  producer stage ID;
+- provide immutable `InputProductRequirement` records;
+- provide immutable `StageTargetReadiness` records;
+- provide immutable `WorkflowReadinessFrontier` records;
+- build target-aware input-readiness frontiers with
+  `build_workflow_readiness_frontier(...)`;
+- query ready and blocked stage-target pairs by frontier, stage, or target.
 
 Planned responsibilities:
 
 - explicit dependency-selector syntax;
 - exact product-instance dependency resolution;
-- target-aware job readiness/frontier calculation;
 - create execution plans for currently available targets;
 - expand stages over systems/conformers without hardcoding one traversal order;
 - scheduler traversal policies over ready work;
@@ -285,6 +291,10 @@ config, storage, YAML, RDKit, ORCA-specific modules, or CLI code. The product-
 availability module may depend on backend-neutral product records, product/status
 vocabulary, workflow errors, and target-catalog records, but not on backend
 implementations, config, storage, YAML, RDKit, ORCA-specific modules, or CLI
+code. The readiness module may depend on workflow dependency plans, planner
+records, target-catalog records, product availability indexes, backend-neutral
+product records/vocabulary, and workflow errors, but not on backend runtime
+implementations, config, storage, YAML, RDKit, ORCA-specific modules, or CLI
 code.
 
 `TargetCatalog` is a validated query view over currently known entry, system,
@@ -298,6 +308,16 @@ one traversal order.
 conformer-scoped products as available for exact target-aware lookup. It does not
 choose among multiple matching products, infer dependency selectors, read/write
 storage, create products, calculate job readiness, or execute backends.
+
+`WorkflowReadinessFrontier` is a validated input-readiness view over a
+`WorkflowDependencyPlan` and a `ProductAvailabilityIndex`. It creates one
+`StageTargetReadiness` record for each currently known stage-target pair and one
+`InputProductRequirement` for each consumed ProductType. It marks no-input
+stage-target pairs as ready and consuming stage-target pairs as ready only when
+all selected input requirements have at least one matching available product. It
+does not create jobs, assign job IDs or paths, choose one input product from
+multiple matches, suppress work based on existing outputs, read/write storage,
+register products/artifacts, execute backends, or choose scheduler traversal.
 
 Alpha execution may initially implement only `stage_barrier` traversal, where
 ready jobs are completed stage by stage across the available dataset. This is a
