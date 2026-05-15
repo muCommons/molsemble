@@ -774,3 +774,22 @@ both usability and safe provenance.
 
 Status:
 Accepted.
+
+
+## 2026-05-15 - Use TargetCatalog as traversal-neutral target view
+
+Decision:
+The workflow layer uses `ExecutionTarget` and `TargetCatalog` as an in-memory,
+traversal-neutral view of currently known entry, system, and conformer targets.
+The catalog supports queries by scope, entry, and system. It rejects unsupported
+target scopes such as job, attempt, and run. It does not schedule jobs, resolve
+product-instance availability, read/write storage, or execute backends.
+
+Reason:
+Future job readiness and traversal policies need a normalized list of executable
+targets with parent context. Keeping this as a catalog rather than a scheduler
+preserves compatibility with both initial `stage_barrier` traversal and later
+`system_major` traversal.
+
+Status:
+Accepted.

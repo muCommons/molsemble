@@ -40,15 +40,18 @@ Current pre-alpha implementation includes the project-control layer, package
 skeleton, backend-neutral core records, structural config loading, an initial
 filesystem run-storage foundation, a declarative backend-operation contract with
 fake backend capability, target-scope declarations, and product-output
-declarations, plus a first workflow-planning and stage-dependency foundation. The storage foundation can
+declarations, plus a first workflow-planning, stage-dependency, and target-catalog
+foundation. The storage foundation can
 create and open basic run directories with manifests and JSONL registries, the
 backend foundation can
 validate stage records against registered operation contracts, declare
 operation output scopes/multiplicities, and the workflow layer can build
 in-memory plans with backend-resolved stage contracts plus stage-level
-dependency plans under strict or pipeline policies. The package does
+dependency plans under strict or pipeline policies, and build traversal-neutral
+target catalogs over known entries, systems, and conformers. The package does
 not yet execute workflows, expand target scopes into jobs, create attempts,
-execute fake jobs, resolve exact product instances, or implement restart policy.
+execute fake jobs, resolve exact product instances, compute product-instance
+availability, or implement restart policy.
 
 ## What molsemble is not
 

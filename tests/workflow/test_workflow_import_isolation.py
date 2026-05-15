@@ -148,3 +148,47 @@ def test_import_workflow_dependencies_does_not_import_runtime_modules() -> None:
     payload = json.loads(result.stdout)
     assert payload['dependencies_ok'] is True
     assert payload['forbidden'] == []
+
+
+def test_import_workflow_targets_does_not_import_runtime_modules() -> None:
+    """Target catalog import should not import runtime-heavy modules."""
+    code = """
+    import json
+    import sys
+
+    import molsemble.workflow.targets
+
+    forbidden = sorted(
+        module_name
+        for module_name in sys.modules
+        if (
+            module_name == 'yaml'
+            or module_name.startswith('yaml.')
+            or module_name == 'rdkit'
+            or module_name.startswith('rdkit.')
+            or module_name == 'molsemble.backends'
+            or module_name.startswith('molsemble.backends.')
+            or module_name == 'molsemble.config'
+            or module_name.startswith('molsemble.config.')
+            or module_name == 'molsemble.storage'
+            or module_name.startswith('molsemble.storage.')
+        )
+    )
+    payload = {
+        'targets_ok': bool(molsemble.workflow.targets.TargetCatalog),
+        'forbidden': forbidden,
+    }
+    print(json.dumps(payload))
+    assert forbidden == [], forbidden
+    """
+
+    result = subprocess.run(
+        [sys.executable, '-c', textwrap.dedent(code)],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
+    payload = json.loads(result.stdout)
+    assert payload['targets_ok'] is True
+    assert payload['forbidden'] == []

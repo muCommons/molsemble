@@ -2,8 +2,8 @@
 
 ## Current phase
 
-TASK-010 execution traversal architecture refinement completed as a docs-only
-architecture/planning task after TASK-009.
+TASK-011 traversal-neutral target catalog completed after TASK-010 execution
+traversal architecture refinement.
 Current private pre-alpha workflow is chat-led direct-to-`dev`: accepted task patches may be
 committed directly to `dev` as atomic task commits or amended before the next
 task starts.
@@ -54,7 +54,8 @@ Accepted design areas:
 - system-major traversal as a planned compatible traversal policy for end-alpha
   stretch or early post-alpha work;
 - local-per-system conformer enumeration with globally unambiguous registry
-  identities.
+  identities;
+- traversal-neutral target catalog over entries, systems, and conformers.
 
 ## Implementation state
 
@@ -185,20 +186,34 @@ architecture remains compatible with later `system_major` traversal. It also
 records that conformer enumeration is conceptually local to each system while
 registry identities remain globally unambiguous within a run.
 
+TASK-011 adds the traversal-neutral target catalog:
+
+- `src/molsemble/workflow/targets.py`;
+- behavior-light immutable `ExecutionTarget` records;
+- immutable `TargetCatalog` records;
+- `build_target_catalog(...)` for known Entry/System/Conformer records;
+- scope, entry, and system grouping queries;
+- validation for duplicate IDs, missing parent records, conformer/parent entry
+  mismatches, unsupported target scopes, and invalid target context;
+- workflow target-catalog and import-isolation tests.
+
 The package still has no chemistry workflow execution. It does not implement
 executable fake backend behavior, RDKit backend, ORCA backend, real CLI behavior,
 job expansion, attempt directories, artifact/product registration during
 execution, restart/resume policy, explicit dependency selectors, exact
-product-instance dependency resolution, or exports.
+product-instance dependency resolution, product-instance availability lookup,
+job readiness/frontier calculation, or exports.
 
-Validation results for TASK-010 in the assistant environment:
+Validation results for TASK-011 in the assistant environment:
 
 ```bash
-PYTHONPATH=src python -m pytest -q
+PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q
+PYTHONPATH=src python -m pytest tests/workflow -q
 PYTHONPATH=src python -m compileall -q src tests
 ```
 
-These commands passed with `120 passed` and successful bytecode compilation.
+These commands passed with `138 passed`, `48 passed` for workflow tests, and
+successful bytecode compilation.
 `python -m ruff check src tests` could not be run in the assistant container
 because Ruff was not installed there. `python -m pip check` reported an unrelated
 global MoviePy/Pillow conflict in the assistant container. Run the full standard
@@ -206,21 +221,22 @@ validation locally before release-oriented work.
 
 ## Current focus
 
-TASK-010 is complete and accepted for the current direct-to-`dev` private
-pre-alpha workflow. The next implementation task should start the traversal-neutral
-execution-target catalog rather than an executor.
+TASK-011 is complete and accepted for the current direct-to-`dev` private
+pre-alpha workflow. The next implementation task should add product-instance
+availability lookup for target-aware planning and job readiness rather than an
+executor.
 
 ## Next planned work
 
-1. Commit or amend the completed TASK-010 docs-only architecture refinement on
-   `dev` if not already done.
-2. Start TASK-011 as a code task for a traversal-neutral target catalog over
-   entries, systems, and conformers, with grouping queries by scope, entry, and
-   system.
+1. Commit or amend the completed TASK-011 target-catalog task on `dev` if not
+   already done.
+2. Start TASK-012 as a code task for product-instance availability lookup over
+   registered/known Products, using target context from `TargetCatalog` but not
+   yet implementing job expansion or executor traversal.
 
 ## Known blockers
 
-None for TASK-010 architecture refinement.
+None for TASK-011 target catalog.
 
 ## Important alpha requirements
 
@@ -246,11 +262,14 @@ None for TASK-010 architecture refinement.
 - Importing `molsemble.workflow.dependencies` may import workflow planner models,
   but must not import runtime-heavy backend implementations, config, storage,
   YAML, RDKit, or ORCA-specific modules.
-- Future `molsemble.workflow.targets`, `molsemble.workflow.readiness`, and
-  `molsemble.workflow.traversal` modules should remain traversal/execution
-  planning helpers and must not import runtime-heavy backend implementations,
-  config, storage, YAML, RDKit, or ORCA-specific modules unless a later task
-  explicitly changes that boundary.
+- Importing `molsemble.workflow.targets` may import backend-neutral core records,
+  product vocabulary, and workflow errors, but must not import backend
+  implementations, config, storage, YAML, RDKit, ORCA-specific modules, or CLI
+  code.
+- Future `molsemble.workflow.readiness` and `molsemble.workflow.traversal`
+  modules should remain traversal/execution planning helpers and must not import
+  runtime-heavy backend implementations, config, storage, YAML, RDKit, or
+  ORCA-specific modules unless a later task explicitly changes that boundary.
 - Importing `molsemble.storage` may import Pydantic-backed core/storage records,
   but must not import PyYAML, `molsemble.config`, RDKit, or backend modules.
 - Importing `molsemble.backends` may import backend contract and registry code,

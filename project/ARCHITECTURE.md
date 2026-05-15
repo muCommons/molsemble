@@ -53,7 +53,7 @@ src/molsemble/
     planner.py
     workflow.py      # later, if a dedicated workflow-service module is needed
     dependencies.py
-    targets.py       # later: traversal-neutral target catalog
+    targets.py
     readiness.py     # later: target/product-aware job readiness/frontier
     traversal.py     # later: scheduler traversal policies over ready work
     executor.py      # later
@@ -230,7 +230,8 @@ entry/system ID generation is deferred until a deliberate ID policy exists.
 
 The `workflow/` package is the core orchestration layer. The current
 implementation contains the StageKind vocabulary, the first workflow-planning
-skeleton, and stage-level dependency-resolution policies.
+skeleton, stage-level dependency-resolution policies, and a traversal-neutral
+target catalog.
 
 Implemented responsibilities:
 
@@ -249,11 +250,14 @@ Implemented responsibilities:
 - provide behavior-light immutable `StageDependency` records;
 - provide immutable `WorkflowDependencyPlan` records;
 - resolve stage-level ProductType dependencies with
-  `resolve_stage_dependencies(...)`.
+  `resolve_stage_dependencies(...)`;
+- provide behavior-light immutable `ExecutionTarget` records;
+- provide immutable `TargetCatalog` records;
+- build traversal-neutral target catalogs with `build_target_catalog(...)`;
+- provide target grouping queries by scope, entry, and system.
 
 Planned responsibilities:
 
-- traversal-neutral target catalog over entries, systems, and conformers;
 - explicit dependency-selector syntax;
 - product-instance dependency resolution;
 - target-aware job readiness/frontier calculation;
@@ -269,7 +273,15 @@ package-level `molsemble.workflow` import should remain lightweight; the planner
 module may depend on backend contract/registry classes but not on backend runtime
 implementations. The dependency-resolution module may depend on workflow planner
 models, but not on backend runtime implementations, config, storage, YAML, RDKit,
-or ORCA-specific modules.
+or ORCA-specific modules. The target-catalog module may depend on backend-neutral
+core records/products and workflow errors, but not on backend implementations,
+config, storage, YAML, RDKit, ORCA-specific modules, or CLI code.
+
+`TargetCatalog` is a validated query view over currently known entry, system,
+and conformer targets. It is not a scheduler, job expander, storage reader, or
+executor. It exists so later readiness and traversal layers can ask for targets
+by scope, entry, or system without revalidating parent relationships or assuming
+one traversal order.
 
 Alpha execution may initially implement only `stage_barrier` traversal, where
 ready jobs are completed stage by stage across the available dataset. This is a

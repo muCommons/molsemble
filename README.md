@@ -12,20 +12,22 @@ project-control documents, a minimal Python package skeleton, the first
 backend-neutral core record/vocabulary layer, an initial config-loading layer,
 an initial filesystem run-storage foundation, a declarative backend-operation
 contract with fake backend capability, target-scope declarations, and
-product-output declarations, plus a first workflow-planning and
-dependency-resolution foundation.
+product-output declarations, plus a first workflow-planning,
+dependency-resolution, and target-catalog foundation.
 
 No real workflow execution functionality is implemented yet. The package can
 load workflow YAML and systems CSV/TSV inputs into validated records, create/open
 basic run directories with manifests and JSONL registries, validate stage records
 against declarative backend operation contracts, declare logical operation
 target scopes and product-output scopes/multiplicities, build in-memory
-workflow plans with resolved stage contracts, and resolve stage-level product
-dependencies with strict or pipeline policies. It
-does not yet generate conformers, parse SMILES chemically, run ORCA, expand
-jobs, create attempt directories, resume calculations, execute fake backend
-jobs, expand operation target scopes into jobs, register backend artifacts,
-resolve exact product instances, or export result tables.
+workflow plans with resolved stage contracts, resolve stage-level product
+dependencies with strict or pipeline policies, and build traversal-neutral
+target catalogs over known entries, systems, and conformers. It does not yet
+generate conformers, parse SMILES chemically, run ORCA, expand jobs, create
+attempt directories, resume calculations, execute fake backend jobs, expand
+operation target scopes into jobs, register backend artifacts, resolve exact
+product instances, compute product-instance availability, or export result
+tables.
 
 ## Development Setup
 
@@ -40,7 +42,7 @@ Validation commands for the current implemented layers should run through the
 same Python environment used for installation:
 
 ```bash
-python -c "import molsemble; import molsemble.core; import molsemble.config; import molsemble.storage; import molsemble.workflow; import molsemble.backends; import molsemble.workflow.planner; import molsemble.workflow.dependencies"
+python -c "import molsemble; import molsemble.core; import molsemble.config; import molsemble.storage; import molsemble.workflow; import molsemble.backends; import molsemble.workflow.planner; import molsemble.workflow.dependencies; import molsemble.workflow.targets"
 python -m pytest
 python -m ruff check src tests
 python -m pip check
@@ -134,9 +136,15 @@ requires each consumed ProductType to have exactly one earlier producer.
 selects the latest earlier producer while preserving all candidate producer
 stages for inspection.
 
+The current package also includes `molsemble.workflow.targets`, which builds a
+traversal-neutral `TargetCatalog` over known Entry/System/Conformer records.
+`ExecutionTarget` records preserve scope, target ID, and resolved parent context;
+the catalog supports grouping queries by scope, entry, and system. It is a
+validated target view, not a scheduler or storage layer.
+
 The workflow layer does not yet expand jobs, resolve exact product instances,
-create attempts, mutate `RunStore`, execute backends, or provide explicit YAML
-input-selector syntax.
+compute product-instance availability, create attempts, mutate `RunStore`,
+execute backends, or provide explicit YAML input-selector syntax.
 
 ## First Alpha Scope
 

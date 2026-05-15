@@ -181,6 +181,14 @@ available. Scheduler traversal chooses which ready work to run next. Changing th
 traversal policy must not change product identity, backend-operation contracts,
 or restart/reuse validity.
 
+The workflow layer includes a traversal-neutral target catalog over currently
+known entries, systems, and conformers. `ExecutionTarget` records carry scope,
+target ID, and resolved entry/system/conformer context. `TargetCatalog` supports
+queries by scope, entry, and system so future schedulers can use the same target
+view for stage-barrier and system-major traversal. The catalog is a snapshot-like
+query view; it does not create jobs, mutate storage, execute backends, or decide
+whether required input products are available.
+
 The first alpha may implement only a simple stage-barrier traversal policy:
 finish ready work for one stage across the available dataset before moving to
 the next stage. The architecture must nevertheless remain compatible with a
