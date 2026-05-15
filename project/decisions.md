@@ -676,3 +676,24 @@ the same product types in a different order.
 
 Status:
 Accepted.
+
+## 2026-05-15 - Backend operations declare target scope before job expansion
+
+Decision:
+`BackendOperation` has a required `target_scope` field using `ProductScope`. The
+field declares the scope of the record/object targeted by one future logical job
+of that backend operation. The initial fake declarations are system-targeted for
+`fake.generate_conformers` and conformer-targeted for `fake.optimize` and
+`fake.single_point`.
+
+Reason:
+Future job expansion must fill `JobRecord.target_type` and `target_id`, but it
+should not guess whether an operation runs once per system, conformer, or another
+scope. Storing target scope on the backend-operation contract keeps this
+semantics declarative and available to planning layers without adding execution,
+storage mutation, or backend runtime behavior. Target scope belongs to operation
+contracts rather than StageKind globally, because future backends may implement a
+stage kind at a different granularity.
+
+Status:
+Accepted.

@@ -2,8 +2,8 @@
 
 ## Current phase
 
-TASK-007 stage dependency resolution policies completed and code-reviewed. Current private
-pre-alpha workflow is chat-led direct-to-`dev`: accepted task patches may be
+TASK-008 backend operation target-scope contract completed and code-reviewed.
+Current private pre-alpha workflow is chat-led direct-to-`dev`: accepted task patches may be
 committed directly to `dev` as atomic task commits or amended before the next
 task starts.
 
@@ -44,7 +44,8 @@ Accepted design areas:
   product-instance dependency resolution;
 - stage-level dependency resolution with explicit strict and pipeline policies;
 - order-insensitive explicit product-contract validation with effective-contract
-  normalization to backend-operation order.
+  normalization to backend-operation order;
+- required backend-operation target-scope declarations before job expansion.
 
 ## Implementation state
 
@@ -147,20 +148,30 @@ TASK-007 adds stage-level dependency resolution policies:
 - effective product-contract normalization to backend-operation order;
 - dependency-resolution, product-contract, and import-isolation tests.
 
+TASK-008 adds backend operation target-scope declarations:
+
+- required `target_scope` field on `BackendOperation`;
+- target scope uses the existing `ProductScope` vocabulary;
+- fake conformer generation declared as system-targeted;
+- fake optimization and fake single-point calculation declared as
+  conformer-targeted;
+- target-scope validation and fake/planner regression tests.
+
 The package still has no chemistry workflow execution. It does not implement
 executable fake backend behavior, RDKit backend, ORCA backend, real CLI behavior,
 job expansion, attempt directories, artifact/product registration during
 execution, restart/resume policy, explicit dependency selectors, exact
-product-instance dependency resolution, or exports.
+product-instance dependency resolution, product-output scope mapping, or
+exports.
 
-Validation results for TASK-007 in the assistant environment:
+Validation results for TASK-008 in the assistant environment:
 
 ```bash
 PYTHONPATH=src python -m pytest -q
 PYTHONPATH=src python -m compileall -q src tests
 ```
 
-These commands passed with `113 passed` and successful bytecode compilation.
+These commands passed with `115 passed` and successful bytecode compilation.
 `python -m ruff check src tests` could not be run in the assistant container
 because Ruff was not installed there. `python -m pip check` reported an unrelated
 global MoviePy/Pillow conflict in the assistant container. Run the full standard
@@ -168,21 +179,21 @@ validation locally before release-oriented work.
 
 ## Current focus
 
-TASK-007 is complete and accepted for the current direct-to-`dev` private
-pre-alpha workflow. The next step is to select and specify TASK-008. The likely
-next foundation task is an execution-plan or job-expansion skeleton using
-`WorkflowPlan` and `WorkflowDependencyPlan`, unless explicit dependency-selector
-syntax or a smaller workflow-planner cleanup task is selected first.
+TASK-008 is complete and accepted for the current direct-to-`dev` private
+pre-alpha workflow. The next step is to select and specify TASK-009. The likely
+next foundation task is a small execution/job-expansion precondition layer, such
+as target-source inventory or a limited execution-plan skeleton, unless output
+product-scope mapping is selected first.
 
 ## Next planned work
 
-1. Commit or amend the completed TASK-007 changes on `dev` if not already done.
-2. Choose TASK-008, likely the first execution-plan or job-expansion foundation,
-   or a focused explicit dependency-selector design task.
+1. Commit or amend the completed TASK-008 changes on `dev` if not already done.
+2. Choose TASK-009, likely a small execution/job-expansion precondition layer,
+   or a focused output product-scope mapping task.
 
 ## Known blockers
 
-None for TASK-007 dependency-resolution review.
+None for TASK-008 target-scope contract review.
 
 ## Important alpha requirements
 
@@ -218,14 +229,16 @@ None for TASK-007 dependency-resolution review.
   expansion, and dependency semantics.
 - `BackendOperation` is declarative and must not execute jobs or own workflow
   policy.
+- `BackendOperation.target_scope` is required and declares the record/object
+  scope targeted by one future logical job.
 - `BackendOperationRegistry.validate_stage(...)` validates known
   backend/operation/kind consistency and explicit product-contract consistency;
   it is not a workflow planner.
 - Explicit stage product contracts are compared as semantic sets; duplicate
   explicit product entries are invalid and effective contracts are normalized to
   backend-operation order.
-- Fake backend operations currently declare capabilities only; fake execution,
-  failure simulation, and restart tests remain future work.
+- Fake backend operations currently declare capabilities and target scopes only;
+  fake execution, failure simulation, and restart tests remain future work.
 - `build_workflow_plan(...)` creates an in-memory resolved plan and must not
   mutate storage, create jobs or attempts, or execute backends.
 - `ResolvedStage` is a behavior-light data container that stores the original

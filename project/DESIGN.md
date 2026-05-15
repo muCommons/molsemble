@@ -199,10 +199,18 @@ The initial implemented StageKind vocabulary is intentionally narrow:
 Alpha uses `single_point_calculation` for ORCA SP-style electronic-structure calculations from an existing geometry. That stage kind can produce energy and electronic-structure artifacts such as GBW and Molden files. It should not be called `wavefunction_generation` in alpha because the stage is broader than generating a `.wfn`-style file.
 
 A BackendOperation contract is declarative. It records capability information
-such as backend name, backend-local operation name, StageKind, consumed and
-produced Product types, expected Artifact types, and setting-name categories. It
-is not an executor and should not create files, run programs, or decide global
-workflow policy.
+such as backend name, backend-local operation name, StageKind, logical job
+target scope, consumed and produced Product types, expected Artifact types, and
+setting-name categories. It is not an executor and should not create files, run
+programs, expand jobs, or decide global workflow policy.
+
+`target_scope` is required on a BackendOperation and uses the shared
+`ProductScope` vocabulary. It describes the scope of the record/object targeted
+by one future logical job of that operation. Target scope belongs to the backend
+operation contract rather than to StageKind globally: for example, fake conformer
+generation targets systems, while fake optimization and fake single-point
+calculation target conformers. Output product scopes and dynamic product
+multiplicity remain separate future design questions.
 
 A backend operation registry may validate that a StageRecord refers to a known
 backend operation with a matching StageKind. If a stage explicitly declares

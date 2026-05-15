@@ -6,7 +6,7 @@ import pytest
 from pydantic import ValidationError
 
 from molsemble.backends import BackendOperation
-from molsemble.core.products import ArtifactType, ProductType
+from molsemble.core.products import ArtifactType, ProductScope, ProductType
 from molsemble.workflow import StageKind
 
 
@@ -16,6 +16,7 @@ def test_backend_operation_accepts_string_vocab_values() -> None:
         backend='fake',
         operation='optimize',
         stage_kind='geometry_optimization',
+        target_scope='conformer',
         consumes=('geometry',),
         produces=('geometry', 'energy'),
         required_settings=('method',),
@@ -26,6 +27,7 @@ def test_backend_operation_accepts_string_vocab_values() -> None:
 
     assert operation.operation_key == 'fake.optimize'
     assert operation.stage_kind is StageKind.GEOMETRY_OPTIMIZATION
+    assert operation.target_scope is ProductScope.CONFORMER
     assert operation.consumes == (ProductType.GEOMETRY,)
     assert operation.expected_artifacts == (
         ArtifactType.INPUT_FILE,
@@ -40,6 +42,18 @@ def test_backend_operation_rejects_empty_name() -> None:
             backend='',
             operation='optimize',
             stage_kind=StageKind.GEOMETRY_OPTIMIZATION,
+            target_scope=ProductScope.CONFORMER,
+            produces=(ProductType.GEOMETRY,),
+        )
+
+
+def test_backend_operation_requires_target_scope() -> None:
+    """Operation contracts should declare their logical job target scope."""
+    with pytest.raises(ValidationError):
+        BackendOperation(
+            backend='fake',
+            operation='optimize',
+            stage_kind=StageKind.GEOMETRY_OPTIMIZATION,
             produces=(ProductType.GEOMETRY,),
         )
 
@@ -51,6 +65,7 @@ def test_backend_operation_requires_produced_products() -> None:
             backend='fake',
             operation='empty',
             stage_kind=StageKind.CONFORMER_GENERATION,
+            target_scope=ProductScope.SYSTEM,
             produces=(),
         )
 
@@ -62,6 +77,7 @@ def test_backend_operation_rejects_duplicate_settings() -> None:
             backend='fake',
             operation='optimize',
             stage_kind=StageKind.GEOMETRY_OPTIMIZATION,
+            target_scope=ProductScope.CONFORMER,
             produces=(ProductType.GEOMETRY,),
             fingerprint_settings=('method', 'method'),
         )
@@ -74,6 +90,7 @@ def test_backend_operation_rejects_duplicate_products() -> None:
             backend='fake',
             operation='optimize',
             stage_kind=StageKind.GEOMETRY_OPTIMIZATION,
+            target_scope=ProductScope.CONFORMER,
             produces=(ProductType.GEOMETRY, ProductType.GEOMETRY),
         )
 
@@ -85,6 +102,7 @@ def test_backend_operation_rejects_non_json_metadata() -> None:
             backend='fake',
             operation='optimize',
             stage_kind=StageKind.GEOMETRY_OPTIMIZATION,
+            target_scope=ProductScope.CONFORMER,
             produces=(ProductType.GEOMETRY,),
             metadata={'bad': object()},
         )

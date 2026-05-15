@@ -10,7 +10,7 @@ from molsemble.backends import (
     BackendRegistryError,
 )
 from molsemble.core.models import StageRecord
-from molsemble.core.products import ProductType
+from molsemble.core.products import ProductScope, ProductType
 from molsemble.workflow import StageKind
 
 
@@ -20,6 +20,7 @@ def _operation() -> BackendOperation:
         backend='fake',
         operation='optimize',
         stage_kind=StageKind.GEOMETRY_OPTIMIZATION,
+        target_scope=ProductScope.CONFORMER,
         consumes=(ProductType.GEOMETRY,),
         produces=(ProductType.GEOMETRY, ProductType.ENERGY),
     )

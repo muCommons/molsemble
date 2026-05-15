@@ -11,7 +11,7 @@ from molsemble.backends.fake import (
     create_fake_backend_registry,
 )
 from molsemble.core.models import StageRecord
-from molsemble.core.products import ArtifactType, ProductType
+from molsemble.core.products import ArtifactType, ProductScope, ProductType
 from molsemble.workflow import StageKind
 
 
@@ -26,6 +26,13 @@ def test_fake_operations_declare_expected_stage_kinds() -> None:
         FAKE_OPTIMIZE,
         FAKE_SINGLE_POINT,
     )
+
+
+def test_fake_operations_declare_target_scopes() -> None:
+    """Fake operations should declare logical job target scopes."""
+    assert FAKE_GENERATE_CONFORMERS.target_scope is ProductScope.SYSTEM
+    assert FAKE_OPTIMIZE.target_scope is ProductScope.CONFORMER
+    assert FAKE_SINGLE_POINT.target_scope is ProductScope.CONFORMER
 
 
 def test_fake_operations_declare_product_contracts() -> None:

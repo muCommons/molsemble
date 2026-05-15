@@ -11,18 +11,19 @@ molsemble is currently pre-alpha and design-controlled. This repository contains
 project-control documents, a minimal Python package skeleton, the first
 backend-neutral core record/vocabulary layer, an initial config-loading layer,
 an initial filesystem run-storage foundation, a declarative backend-operation
-contract with fake backend capability declarations, and a first workflow-planning
-and dependency-resolution foundation.
+contract with fake backend capability and target-scope declarations, and a first
+workflow-planning and dependency-resolution foundation.
 
 No real workflow execution functionality is implemented yet. The package can
 load workflow YAML and systems CSV/TSV inputs into validated records, create/open
 basic run directories with manifests and JSONL registries, validate stage records
-against declarative backend operation contracts, and build in-memory workflow
-plans with resolved stage contracts, and resolve stage-level product
-dependencies with strict or pipeline policies. It does not yet generate
-conformers, parse SMILES chemically, run ORCA, expand jobs, create attempt
-directories, resume calculations, execute fake backend jobs, register backend
-artifacts, resolve exact product instances, or export result tables.
+against declarative backend operation contracts, declare logical operation
+target scopes, build in-memory workflow plans with resolved stage contracts, and
+resolve stage-level product dependencies with strict or pipeline policies. It
+does not yet generate conformers, parse SMILES chemically, run ORCA, expand
+jobs, create attempt directories, resume calculations, execute fake backend
+jobs, expand operation target scopes into jobs, register backend artifacts,
+resolve exact product instances, or export result tables.
 
 ## Development Setup
 
@@ -33,7 +34,7 @@ the editable development extra before running validation commands.
 python -m pip install -e '.[dev]'
 ```
 
-Validation commands for the current core/config layers should run through the
+Validation commands for the current implemented layers should run through the
 same Python environment used for installation:
 
 ```bash
@@ -88,18 +89,21 @@ small: `conformer_generation`, `geometry_optimization`, and
 `single_point_calculation`.
 
 `BackendOperation` is a declarative operation contract: it records the backend
-name, operation name, StageKind, consumed/produced product types, setting-name
-categories, expected artifacts, and JSON-compatible metadata. The in-memory
+name, operation name, StageKind, logical job target scope, consumed/produced
+product types, setting-name categories, expected artifacts, and JSON-compatible
+metadata. The in-memory
 `BackendOperationRegistry` registers these contracts, supports lookup/filtering,
 and can validate that a `StageRecord` refers to a known backend operation with a
 matching StageKind and explicit product contract. Explicit product contracts
 are treated as semantic sets, while effective contracts are normalized to the
-backend operation's declared order.
+backend operation's declared order. The required `target_scope` field uses the
+shared `ProductScope` vocabulary and declares the record/object scope targeted
+by one future logical job.
 
 The fake backend currently provides declarations only:
-`fake.generate_conformers`, `fake.optimize`, and `fake.single_point`. It does not
-yet execute fake jobs, create products/artifacts, simulate failures, or test
-restart behavior.
+`fake.generate_conformers` targeting systems, plus `fake.optimize` and
+`fake.single_point` targeting conformers. It does not yet execute fake jobs,
+create products/artifacts, simulate failures, or test restart behavior.
 
 ## Implemented Workflow Planning Foundation
 

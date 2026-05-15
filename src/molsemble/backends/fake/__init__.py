@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from molsemble.backends.base import BackendOperation
 from molsemble.backends.registry import BackendOperationRegistry
-from molsemble.core.products import ArtifactType, ProductType
+from molsemble.core.products import ArtifactType, ProductScope, ProductType
 from molsemble.workflow.stage_kinds import StageKind
 
 FAKE_BACKEND_NAME = 'fake'
@@ -13,6 +13,7 @@ FAKE_GENERATE_CONFORMERS = BackendOperation(
     backend=FAKE_BACKEND_NAME,
     operation='generate_conformers',
     stage_kind=StageKind.CONFORMER_GENERATION,
+    target_scope=ProductScope.SYSTEM,
     consumes=(),
     produces=(ProductType.GEOMETRY, ProductType.GENERATION_SUMMARY),
     expected_artifacts=(ArtifactType.GEOMETRY_FILE, ArtifactType.JSON_RECORD),
@@ -21,6 +22,7 @@ FAKE_OPTIMIZE = BackendOperation(
     backend=FAKE_BACKEND_NAME,
     operation='optimize',
     stage_kind=StageKind.GEOMETRY_OPTIMIZATION,
+    target_scope=ProductScope.CONFORMER,
     consumes=(ProductType.GEOMETRY,),
     produces=(
         ProductType.GEOMETRY,
@@ -38,6 +40,7 @@ FAKE_SINGLE_POINT = BackendOperation(
     backend=FAKE_BACKEND_NAME,
     operation='single_point',
     stage_kind=StageKind.SINGLE_POINT_CALCULATION,
+    target_scope=ProductScope.CONFORMER,
     consumes=(ProductType.GEOMETRY,),
     produces=(ProductType.ENERGY, ProductType.RAW_OUTPUT_BUNDLE),
     expected_artifacts=(

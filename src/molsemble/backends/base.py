@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from molsemble.core.ids import validate_id
 from molsemble.core.models import JsonObject, validate_json_object
-from molsemble.core.products import ArtifactType, ProductType
+from molsemble.core.products import ArtifactType, ProductScope, ProductType
 from molsemble.workflow.stage_kinds import StageKind
 
 
@@ -19,6 +19,7 @@ class BackendOperation(BaseModel):
         backend: Backend name, such as `fake`, `rdkit`, or `orca`.
         operation: Backend-local operation name.
         stage_kind: Abstract workflow StageKind implemented by the operation.
+        target_scope: Scope of the record/object targeted by one logical job.
         consumes: Product types consumed by the operation.
         produces: Product types produced by the operation.
         required_settings: Settings that must be present before execution.
@@ -37,6 +38,7 @@ class BackendOperation(BaseModel):
     backend: str
     operation: str
     stage_kind: StageKind
+    target_scope: ProductScope
     consumes: tuple[ProductType, ...] = ()
     produces: tuple[ProductType, ...] = Field(min_length=1)
     required_settings: tuple[str, ...] = ()

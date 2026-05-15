@@ -13,7 +13,7 @@ from molsemble.backends.fake import (
     create_fake_backend_registry,
 )
 from molsemble.core.models import StageRecord, WorkflowRecord
-from molsemble.core.products import ProductType
+from molsemble.core.products import ProductScope, ProductType
 from molsemble.workflow import StageKind
 from molsemble.workflow.errors import WorkflowPlanningError
 from molsemble.workflow.planner import ResolvedStage, build_workflow_plan
@@ -105,6 +105,8 @@ def test_build_workflow_plan_resolves_fake_workflow() -> None:
     assert plan.stages[0].operation is FAKE_GENERATE_CONFORMERS
     assert plan.stages[1].operation is FAKE_OPTIMIZE
     assert plan.stages[2].operation is FAKE_SINGLE_POINT
+    assert plan.stages[0].operation.target_scope is ProductScope.SYSTEM
+    assert plan.stages[1].operation.target_scope is ProductScope.CONFORMER
 
 
 def test_build_workflow_plan_fills_omitted_product_contracts() -> None:
@@ -253,6 +255,7 @@ def test_build_workflow_plan_checks_effective_consumes() -> None:
         backend='fake',
         operation='use_energy',
         stage_kind=StageKind.SINGLE_POINT_CALCULATION,
+        target_scope=ProductScope.CONFORMER,
         consumes=(ProductType.ENERGY,),
         produces=(ProductType.RAW_OUTPUT_BUNDLE,),
     )

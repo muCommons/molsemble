@@ -307,16 +307,17 @@ The `backends/` package defines backend operation contracts and built-in backend
 Implemented responsibilities:
 
 - `BackendOperation` declares backend name, backend-local operation name,
-  StageKind, consumed product types, produced product types, required settings,
-  fingerprint-relevant settings, execution-only settings, expected artifacts,
-  and JSON-compatible metadata;
+  StageKind, target scope for one logical job, consumed product types, produced
+  product types, required settings, fingerprint-relevant settings,
+  execution-only settings, expected artifacts, and JSON-compatible metadata;
 - `BackendOperationRegistry` registers operation contracts, rejects duplicate
   backend/operation keys, supports lookup and StageKind filtering, and validates
   `StageRecord` backend/operation/kind/product-contract consistency;
 - explicit stage product contracts are compared as semantic sets and effective
   contracts are normalized to backend-operation order;
-- the fake backend declares three capability contracts:
-  `fake.generate_conformers`, `fake.optimize`, and `fake.single_point`.
+- the fake backend declares three capability contracts with target scopes:
+  `fake.generate_conformers` targets systems, while `fake.optimize` and
+  `fake.single_point` target conformers.
 
 Planned responsibilities:
 
@@ -325,7 +326,8 @@ Planned responsibilities:
 - RDKit operation declarations and implementation;
 - ORCA operation declarations and implementation;
 - backend status/error mapping;
-- product/artifact creation during execution.
+- product/artifact creation during execution;
+- product-output scope and multiplicity mapping.
 
 Alpha built-in backend groups:
 
@@ -355,9 +357,9 @@ The fake backend is required for testing architecture.
 
 Currently implemented fake operation declarations:
 
-- `fake.generate_conformers` for `conformer_generation`;
-- `fake.optimize` for `geometry_optimization`;
-- `fake.single_point` for `single_point_calculation`.
+- `fake.generate_conformers` for `conformer_generation`, targeting systems;
+- `fake.optimize` for `geometry_optimization`, targeting conformers;
+- `fake.single_point` for `single_point_calculation`, targeting conformers.
 
 Future executable fake behavior should provide deterministic operations such as:
 
