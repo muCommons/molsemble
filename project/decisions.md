@@ -793,3 +793,25 @@ preserves compatibility with both initial `stage_barrier` traversal and later
 
 Status:
 Accepted.
+
+## 2026-05-15 - Use ProductAvailabilityIndex for target-aware product lookup
+
+Decision:
+The workflow layer uses `ProductAvailabilityIndex` as an in-memory query view
+over known `ProductRecord` instances and a `TargetCatalog`. The index answers
+exact availability questions for entry-, system-, and conformer-scoped targets,
+with optional filters by ProductType and producer stage ID. Only
+`ProductStatus.AVAILABLE` products count as available. Unsupported scopes such as
+job-scoped raw output bundles do not participate in target-aware availability
+lookup.
+
+Reason:
+Job readiness needs a stable way to ask whether required inputs are already
+available for a specific target, but this should not be mixed with job expansion,
+exact dependency selection, storage reads/writes, product registration, or
+executor traversal. Keeping availability as a pure query layer preserves the
+separation between dependency semantics, readiness, and traversal.
+
+Status:
+Accepted.
+

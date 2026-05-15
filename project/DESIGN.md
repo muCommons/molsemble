@@ -189,6 +189,15 @@ view for stage-barrier and system-major traversal. The catalog is a snapshot-lik
 query view; it does not create jobs, mutate storage, execute backends, or decide
 whether required input products are available.
 
+The workflow layer also includes an in-memory product-availability index over
+known `ProductRecord` instances and a `TargetCatalog`. `ProductAvailabilityIndex`
+answers exact availability questions for entry-, system-, and conformer-scoped
+targets and can filter matching products by `ProductType` and producer stage ID.
+Only products with `ProductStatus.AVAILABLE` count as available for this layer.
+Unsupported scopes such as job-scoped raw output bundles do not participate in
+this target-aware lookup. This is not exact dependency selection, readiness
+calculation, storage reading, product registration, or executor traversal.
+
 The first alpha may implement only a simple stage-barrier traversal policy:
 finish ready work for one stage across the available dataset before moving to
 the next stage. The architecture must nevertheless remain compatible with a
@@ -490,6 +499,7 @@ The workflow engine owns:
 - global workflow planning;
 - stage ordering and product dependencies;
 - backend capability validation through operation registries;
+- product-instance availability lookup;
 - target-aware job readiness;
 - scheduler traversal policy over ready work;
 - restart/reuse/invalidation policy;
@@ -500,7 +510,8 @@ The workflow engine owns:
 The current workflow-planning foundation validates and resolves stage contracts
 and can resolve stage-level ProductType dependencies under explicit strict or
 pipeline policies. It does not expand jobs, execute operations, create attempts,
-register products/artifacts, resolve exact product instances, or mutate storage.
+register products/artifacts, resolve exact product-instance dependencies, or
+mutate storage.
 
 The first backend foundation is declarative only. It defines operation contracts
 and fake backend capability declarations, but it does not yet execute jobs,

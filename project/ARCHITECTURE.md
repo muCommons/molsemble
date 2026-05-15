@@ -54,6 +54,7 @@ src/molsemble/
     workflow.py      # later, if a dedicated workflow-service module is needed
     dependencies.py
     targets.py
+    availability.py
     readiness.py     # later: target/product-aware job readiness/frontier
     traversal.py     # later: scheduler traversal policies over ready work
     executor.py      # later
@@ -230,8 +231,8 @@ entry/system ID generation is deferred until a deliberate ID policy exists.
 
 The `workflow/` package is the core orchestration layer. The current
 implementation contains the StageKind vocabulary, the first workflow-planning
-skeleton, stage-level dependency-resolution policies, and a traversal-neutral
-target catalog.
+skeleton, stage-level dependency-resolution policies, a traversal-neutral target
+catalog, and a target-aware product-availability lookup layer.
 
 Implemented responsibilities:
 
@@ -254,12 +255,17 @@ Implemented responsibilities:
 - provide behavior-light immutable `ExecutionTarget` records;
 - provide immutable `TargetCatalog` records;
 - build traversal-neutral target catalogs with `build_target_catalog(...)`;
-- provide target grouping queries by scope, entry, and system.
+- provide target grouping queries by scope, entry, and system;
+- provide immutable `ProductAvailabilityIndex` records;
+- build target-aware product availability indexes with
+  `build_product_availability_index(...)`;
+- query available products by exact target, optional ProductType, and optional
+  producer stage ID.
 
 Planned responsibilities:
 
 - explicit dependency-selector syntax;
-- product-instance dependency resolution;
+- exact product-instance dependency resolution;
 - target-aware job readiness/frontier calculation;
 - create execution plans for currently available targets;
 - expand stages over systems/conformers without hardcoding one traversal order;
@@ -275,13 +281,23 @@ implementations. The dependency-resolution module may depend on workflow planner
 models, but not on backend runtime implementations, config, storage, YAML, RDKit,
 or ORCA-specific modules. The target-catalog module may depend on backend-neutral
 core records/products and workflow errors, but not on backend implementations,
-config, storage, YAML, RDKit, ORCA-specific modules, or CLI code.
+config, storage, YAML, RDKit, ORCA-specific modules, or CLI code. The product-
+availability module may depend on backend-neutral product records, product/status
+vocabulary, workflow errors, and target-catalog records, but not on backend
+implementations, config, storage, YAML, RDKit, ORCA-specific modules, or CLI
+code.
 
 `TargetCatalog` is a validated query view over currently known entry, system,
 and conformer targets. It is not a scheduler, job expander, storage reader, or
 executor. It exists so later readiness and traversal layers can ask for targets
 by scope, entry, or system without revalidating parent relationships or assuming
 one traversal order.
+
+`ProductAvailabilityIndex` is a validated query view over known products and a
+`TargetCatalog`. It treats only `available` entry-, system-, and
+conformer-scoped products as available for exact target-aware lookup. It does not
+choose among multiple matching products, infer dependency selectors, read/write
+storage, create products, calculate job readiness, or execute backends.
 
 Alpha execution may initially implement only `stage_barrier` traversal, where
 ready jobs are completed stage by stage across the available dataset. This is a

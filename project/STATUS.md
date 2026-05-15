@@ -2,8 +2,8 @@
 
 ## Current phase
 
-TASK-011 traversal-neutral target catalog completed after TASK-010 execution
-traversal architecture refinement.
+TASK-012 product-instance availability lookup completed after TASK-011
+traversal-neutral target catalog.
 Current private pre-alpha workflow is chat-led direct-to-`dev`: accepted task patches may be
 committed directly to `dev` as atomic task commits or amended before the next
 task starts.
@@ -55,7 +55,9 @@ Accepted design areas:
   stretch or early post-alpha work;
 - local-per-system conformer enumeration with globally unambiguous registry
   identities;
-- traversal-neutral target catalog over entries, systems, and conformers.
+- traversal-neutral target catalog over entries, systems, and conformers;
+- target-aware product availability lookup over known product records and a
+  target catalog.
 
 ## Implementation state
 
@@ -197,46 +199,63 @@ TASK-011 adds the traversal-neutral target catalog:
   mismatches, unsupported target scopes, and invalid target context;
 - workflow target-catalog and import-isolation tests.
 
+TASK-012 adds product-instance availability lookup:
+
+- `src/molsemble/workflow/availability.py`;
+- immutable `ProductAvailabilityIndex` records over known products and a
+  `TargetCatalog`;
+- `build_product_availability_index(...)` for in-memory product snapshots;
+- exact target-aware availability lookup for entry-, system-, and
+  conformer-scoped products;
+- lookup by `ExecutionTarget` or by target scope/ID;
+- optional ProductType and producer-stage filters;
+- boolean availability checks;
+- validation for duplicate product IDs, missing available-product context,
+  unknown catalog targets, and context mismatches;
+- explicit non-participation of unsupported product scopes such as job-scoped
+  raw output bundles;
+- workflow availability and import-isolation tests.
+
 The package still has no chemistry workflow execution. It does not implement
 executable fake backend behavior, RDKit backend, ORCA backend, real CLI behavior,
 job expansion, attempt directories, artifact/product registration during
 execution, restart/resume policy, explicit dependency selectors, exact
-product-instance dependency resolution, product-instance availability lookup,
-job readiness/frontier calculation, or exports.
+product-instance dependency resolution, job readiness/frontier calculation, or
+exports.
 
-Validation results for TASK-011 in the assistant environment:
+Validation results for TASK-012 in the assistant environment:
 
 ```bash
 PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q
-PYTHONPATH=src python -m pytest tests/workflow -q
+PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest tests/workflow -q
 PYTHONPATH=src python -m compileall -q src tests
 ```
 
-These commands passed with `138 passed`, `48 passed` for workflow tests, and
+These commands passed with `153 passed`, `63 passed` for workflow tests, and
 successful bytecode compilation.
 `python -m ruff check src tests` could not be run in the assistant container
-because Ruff was not installed there. `python -m pip check` reported an unrelated
-global MoviePy/Pillow conflict in the assistant container. Run the full standard
-validation locally before release-oriented work.
+because Ruff was not installed there. `python -m pip check` reported an
+unrelated global MoviePy/Pillow conflict in the assistant container. Run the
+full standard validation locally before release-oriented work.
 
 ## Current focus
 
-TASK-011 is complete and accepted for the current direct-to-`dev` private
-pre-alpha workflow. The next implementation task should add product-instance
-availability lookup for target-aware planning and job readiness rather than an
-executor.
+TASK-012 is complete and accepted for the current direct-to-`dev` private
+pre-alpha workflow. The next implementation task should add a job
+readiness/frontier model over workflow dependencies, targets, and product
+availability rather than an executor.
 
 ## Next planned work
 
-1. Commit or amend the completed TASK-011 target-catalog task on `dev` if not
-   already done.
-2. Start TASK-012 as a code task for product-instance availability lookup over
-   registered/known Products, using target context from `TargetCatalog` but not
-   yet implementing job expansion or executor traversal.
+1. Commit or amend the completed TASK-012 product-availability task on `dev` if
+   not already done.
+2. Start TASK-013 as a code task for job readiness/frontier modeling over
+   currently known targets and products, without job expansion, storage-backed
+   job registration, executor traversal, or fake backend execution.
 
 ## Known blockers
 
-None for TASK-011 target catalog.
+None for TASK-012 product-instance availability lookup.
 
 ## Important alpha requirements
 
@@ -266,6 +285,10 @@ None for TASK-011 target catalog.
   product vocabulary, and workflow errors, but must not import backend
   implementations, config, storage, YAML, RDKit, ORCA-specific modules, or CLI
   code.
+- Importing `molsemble.workflow.availability` may import backend-neutral product
+  records, product/status vocabulary, workflow errors, and target-catalog
+  records, but must not import backend implementations, config, storage, YAML,
+  RDKit, ORCA-specific modules, or CLI code.
 - Future `molsemble.workflow.readiness` and `molsemble.workflow.traversal`
   modules should remain traversal/execution planning helpers and must not import
   runtime-heavy backend implementations, config, storage, YAML, RDKit, or
@@ -319,6 +342,13 @@ None for TASK-011 target catalog.
 - Conformer enumeration is conceptually local per system, but registry
   conformer IDs and job target IDs must remain globally unambiguous within a
   run. Path-local conformer names and remote job-name slugs are not identity.
+- `ProductAvailabilityIndex` is an in-memory query view over known products and a
+  `TargetCatalog`; it does not read storage, select exact dependencies, compute
+  readiness, create jobs, register products, or execute backends.
+- Product availability lookup is exact by entry/system/conformer target scope and
+  treats only `ProductStatus.AVAILABLE` as available.
+- Unsupported product scopes such as job-scoped raw output bundles do not
+  participate in target-aware availability lookup.
 - Explicit YAML dependency selectors and fan-out/product-selector semantics
   remain future work.
 - `RunStore` is a storage facade for one run directory, not a workflow runner.

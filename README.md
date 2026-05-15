@@ -13,7 +13,7 @@ backend-neutral core record/vocabulary layer, an initial config-loading layer,
 an initial filesystem run-storage foundation, a declarative backend-operation
 contract with fake backend capability, target-scope declarations, and
 product-output declarations, plus a first workflow-planning,
-dependency-resolution, and target-catalog foundation.
+dependency-resolution, target-catalog, and product-availability foundation.
 
 No real workflow execution functionality is implemented yet. The package can
 load workflow YAML and systems CSV/TSV inputs into validated records, create/open
@@ -21,13 +21,13 @@ basic run directories with manifests and JSONL registries, validate stage record
 against declarative backend operation contracts, declare logical operation
 target scopes and product-output scopes/multiplicities, build in-memory
 workflow plans with resolved stage contracts, resolve stage-level product
-dependencies with strict or pipeline policies, and build traversal-neutral
-target catalogs over known entries, systems, and conformers. It does not yet
+dependencies with strict or pipeline policies, build traversal-neutral target
+catalogs over known entries, systems, and conformers, and query available
+product instances for exact entry/system/conformer targets. It does not yet
 generate conformers, parse SMILES chemically, run ORCA, expand jobs, create
 attempt directories, resume calculations, execute fake backend jobs, expand
 operation target scopes into jobs, register backend artifacts, resolve exact
-product instances, compute product-instance availability, or export result
-tables.
+product-instance dependencies, compute job readiness, or export result tables.
 
 ## Development Setup
 
@@ -42,7 +42,7 @@ Validation commands for the current implemented layers should run through the
 same Python environment used for installation:
 
 ```bash
-python -c "import molsemble; import molsemble.core; import molsemble.config; import molsemble.storage; import molsemble.workflow; import molsemble.backends; import molsemble.workflow.planner; import molsemble.workflow.dependencies; import molsemble.workflow.targets"
+python -c "import molsemble; import molsemble.core; import molsemble.config; import molsemble.storage; import molsemble.workflow; import molsemble.backends; import molsemble.workflow.planner; import molsemble.workflow.dependencies; import molsemble.workflow.targets; import molsemble.workflow.availability"
 python -m pytest
 python -m ruff check src tests
 python -m pip check
@@ -142,9 +142,18 @@ traversal-neutral `TargetCatalog` over known Entry/System/Conformer records.
 the catalog supports grouping queries by scope, entry, and system. It is a
 validated target view, not a scheduler or storage layer.
 
-The workflow layer does not yet expand jobs, resolve exact product instances,
-compute product-instance availability, create attempts, mutate `RunStore`,
-execute backends, or provide explicit YAML input-selector syntax.
+The current package also includes `molsemble.workflow.availability`, which builds
+an immutable `ProductAvailabilityIndex` over known `ProductRecord` instances and
+a `TargetCatalog`. The index answers exact target-aware availability questions
+for entry-, system-, and conformer-scoped products and can filter by
+`ProductType` and producer stage ID. It treats only `available` products as
+available and ignores unsupported scopes such as job-scoped raw output bundles.
+It is a query layer, not a dependency selector, readiness calculator, scheduler,
+storage reader, or executor.
+
+The workflow layer does not yet expand jobs, resolve exact product-instance
+dependencies, compute job readiness/frontiers, create attempts, mutate
+`RunStore`, execute backends, or provide explicit YAML input-selector syntax.
 
 ## First Alpha Scope
 
