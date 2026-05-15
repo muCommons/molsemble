@@ -34,13 +34,14 @@ molsemble is:
 Current pre-alpha implementation includes the project-control layer, package
 skeleton, backend-neutral core records, structural config loading, an initial
 filesystem run-storage foundation, a declarative backend-operation contract with
-fake backend capability declarations, and a first workflow-planning skeleton. The
-storage foundation can create and open basic run directories with manifests and
-JSONL registries, the backend foundation can validate stage records against
-registered operation contracts, and the workflow planner can build in-memory
-plans with backend-resolved stage contracts. The package does not yet execute
-workflows, expand jobs, create attempts, execute fake jobs, or implement restart
-policy.
+fake backend capability declarations, and a first workflow-planning and
+stage-dependency foundation. The storage foundation can create and open basic run
+directories with manifests and JSONL registries, the backend foundation can
+validate stage records against registered operation contracts, and the workflow
+layer can build in-memory plans with backend-resolved stage contracts plus
+stage-level dependency plans under strict or pipeline policies. The package does
+not yet execute workflows, expand jobs, create attempts, execute fake jobs,
+resolve exact product instances, or implement restart policy.
 
 ## What molsemble is not
 

@@ -79,7 +79,7 @@ Remaining Phase 4/backend-contract work:
 - Fake failure/partial-success behavior.
 - Backend status/error mapping during execution.
 
-### Phase 5 - Workflow planner, executor, and restart/reuse logic - partially completed in TASK-006
+### Phase 5 - Workflow planner, executor, and restart/reuse logic - partially completed in TASK-006 and TASK-007
 
 Completed in TASK-006:
 
@@ -93,10 +93,23 @@ Completed in TASK-006:
 - Effective consumes/produces contract resolution.
 - Coarse upstream ProductType availability validation.
 
+Completed in TASK-007:
+
+- `DependencyResolutionMode` with `STRICT` and `PIPELINE` policies.
+- Behavior-light immutable `StageDependency` records.
+- Immutable `WorkflowDependencyPlan` records.
+- `resolve_stage_dependencies(...)` for stage-level ProductType dependency
+  resolution.
+- Strict unique-producer dependency inference.
+- Pipeline/latest-previous-producer dependency inference with candidate producer
+  recording.
+- Order-insensitive explicit stage product-contract comparison.
+- Effective product-contract normalization to backend-operation order.
+
 Remaining Phase 5/workflow execution work:
 
-- Exact product dependency resolver and producer selection.
 - Explicit stage-reference or product-selector semantics, if needed.
+- Product-instance dependency resolution.
 - Stage expansion over systems/conformers.
 - Execution plan generation.
 - Stage-barrier executor.

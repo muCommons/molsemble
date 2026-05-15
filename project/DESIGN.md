@@ -145,13 +145,25 @@ step, not execution.
 
 `StageRecord.index` defines canonical top-level workflow order. It is not a full
 DAG and does not by itself select exact upstream producer products. This keeps
-stage ordering deterministic while leaving precise fan-out and product-selector
-semantics for later dependency-resolution work.
+stage ordering deterministic while leaving precise fan-out, explicit selector,
+and product-instance semantics for later work.
 
-The initial planner performs only a coarse upstream ProductType availability
-check: a stage may consume a ProductType only if an earlier resolved stage
-produces that ProductType. If several earlier stages produce the same
-ProductType, the current planner does not choose among them.
+The planner performs a coarse upstream ProductType availability check: a stage
+may consume a ProductType only if an earlier resolved stage produces that
+ProductType. Exact stage-level producer selection is handled by a separate
+workflow dependency-resolution layer.
+
+The dependency-resolution layer resolves stage-level dependencies from a
+`WorkflowPlan`. `STRICT` mode infers a dependency only when exactly one earlier
+stage produces the consumed ProductType. `PIPELINE` mode treats the canonical
+stage list as a linear refinement pipeline and selects the latest earlier
+producer. Both modes create behavior-light `StageDependency` records. Pipeline
+resolution preserves all candidate producer stages for auditability. This layer
+selects producer stages, not exact product instances or job/conformer-level
+products.
+
+Explicit YAML dependency selectors, product-instance dependency resolution, and
+fan-out selector semantics remain future work.
 
 ## 4. StageKind / Backend / BackendOperation
 
@@ -195,9 +207,12 @@ workflow policy.
 A backend operation registry may validate that a StageRecord refers to a known
 backend operation with a matching StageKind. If a stage explicitly declares
 `consumes` or `produces`, those product contracts must agree with the registered
-operation. Empty stage product tuples may be used as an omitted contract at this
-layer. The workflow planner fills omitted product contracts from the registered
-operation while preserving explicit valid contracts.
+operation. Explicit product contracts are semantic sets: user order does not
+carry meaning, duplicate entries are invalid, and effective contracts are
+normalized to the registered backend operation's declared order. Empty stage
+product tuples may be used as an omitted contract at this layer. The workflow
+planner fills omitted product contracts from the registered operation while
+preserving explicit valid contracts in backend-operation order.
 
 ## 5. Workflow configuration semantics
 
@@ -434,8 +449,9 @@ The workflow engine owns:
 - export policy.
 
 The current workflow-planning foundation validates and resolves stage contracts
-but does not expand jobs, execute operations, create attempts, register
-products/artifacts, or mutate storage.
+and can resolve stage-level ProductType dependencies under explicit strict or
+pipeline policies. It does not expand jobs, execute operations, create attempts,
+register products/artifacts, resolve exact product instances, or mutate storage.
 
 The first backend foundation is declarative only. It defines operation contracts
 and fake backend capability declarations, but it does not yet execute jobs,

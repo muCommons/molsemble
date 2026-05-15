@@ -52,8 +52,8 @@ src/molsemble/
     stage_kinds.py
     planner.py
     workflow.py      # later, if a dedicated workflow-service module is needed
+    dependencies.py
     executor.py      # later
-    dependencies.py  # later
     reuse.py         # later
 
   storage/
@@ -226,8 +226,8 @@ entry/system ID generation is deferred until a deliberate ID policy exists.
 ## 6. Workflow layer
 
 The `workflow/` package is the core orchestration layer. The current
-implementation contains the StageKind vocabulary and the first workflow-planning
-skeleton.
+implementation contains the StageKind vocabulary, the first workflow-planning
+skeleton, and stage-level dependency-resolution policies.
 
 Implemented responsibilities:
 
@@ -241,11 +241,17 @@ Implemented responsibilities:
 - validate workflow/stage identity and canonical stage indexes;
 - validate backend capability compatibility through operation registries;
 - resolve effective consumes/produces contracts;
-- perform coarse upstream ProductType availability checks.
+- perform coarse upstream ProductType availability checks;
+- provide `DependencyResolutionMode` with `STRICT` and `PIPELINE` policies;
+- provide behavior-light immutable `StageDependency` records;
+- provide immutable `WorkflowDependencyPlan` records;
+- resolve stage-level ProductType dependencies with
+  `resolve_stage_dependencies(...)`.
 
 Planned responsibilities:
 
-- exact product dependency resolution and producer selection;
+- explicit dependency-selector syntax;
+- product-instance dependency resolution;
 - create execution plans;
 - expand stages over systems/conformers;
 - decide reuse/invalidation;
@@ -255,7 +261,9 @@ Planned responsibilities:
 The workflow layer must not contain ORCA-specific or RDKit-specific logic. The
 package-level `molsemble.workflow` import should remain lightweight; the planner
 module may depend on backend contract/registry classes but not on backend runtime
-implementations.
+implementations. The dependency-resolution module may depend on workflow planner
+models, but not on backend runtime implementations, config, storage, YAML, RDKit,
+or ORCA-specific modules.
 
 Alpha execution can use stage-barrier execution. Advanced scheduling is post-alpha.
 
@@ -305,6 +313,8 @@ Implemented responsibilities:
 - `BackendOperationRegistry` registers operation contracts, rejects duplicate
   backend/operation keys, supports lookup and StageKind filtering, and validates
   `StageRecord` backend/operation/kind/product-contract consistency;
+- explicit stage product contracts are compared as semantic sets and effective
+  contracts are normalized to backend-operation order;
 - the fake backend declares three capability contracts:
   `fake.generate_conformers`, `fake.optimize`, and `fake.single_point`.
 

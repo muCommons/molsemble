@@ -98,3 +98,53 @@ def test_import_workflow_planner_does_not_import_runtime_modules() -> None:
     payload = json.loads(result.stdout)
     assert payload['planner_ok'] is True
     assert payload['forbidden'] == []
+
+
+def test_import_workflow_dependencies_does_not_import_runtime_modules() -> None:
+    """Dependency resolver import should not import runtime-heavy modules."""
+    code = """
+    import json
+    import sys
+
+    import molsemble.workflow.dependencies
+
+    forbidden = sorted(
+        module_name
+        for module_name in sys.modules
+        if (
+            module_name == 'yaml'
+            or module_name.startswith('yaml.')
+            or module_name == 'rdkit'
+            or module_name.startswith('rdkit.')
+            or module_name == 'molsemble.config'
+            or module_name.startswith('molsemble.config.')
+            or module_name == 'molsemble.storage'
+            or module_name.startswith('molsemble.storage.')
+            or module_name == 'molsemble.backends.fake'
+            or module_name.startswith('molsemble.backends.fake.')
+            or module_name == 'molsemble.backends.orca'
+            or module_name.startswith('molsemble.backends.orca.')
+            or module_name == 'molsemble.backends.rdkit'
+            or module_name.startswith('molsemble.backends.rdkit.')
+        )
+    )
+    payload = {
+        'dependencies_ok': bool(
+            molsemble.workflow.dependencies.DependencyResolutionMode
+        ),
+        'forbidden': forbidden,
+    }
+    print(json.dumps(payload))
+    assert forbidden == [], forbidden
+    """
+
+    result = subprocess.run(
+        [sys.executable, '-c', textwrap.dedent(code)],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
+    payload = json.loads(result.stdout)
+    assert payload['dependencies_ok'] is True
+    assert payload['forbidden'] == []

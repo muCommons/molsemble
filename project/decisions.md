@@ -584,25 +584,95 @@ selector.
 Reason:
 A stable stage order is useful for validation, provenance, and later expansion.
 However, branching and fan-out workflows can have several earlier producers for a
-ProductType, so exact producer selection needs explicit dependency-resolution
-semantics later.
+ProductType, so producer selection requires explicit dependency-resolution
+policy or explicit selector semantics rather than being inferred from index order
+alone.
 
 Status:
-Accepted.
+Accepted; refined by the TASK-007 dependency-resolution policy decisions.
 
-## 2026-05-15 - Use coarse product availability before exact dependency resolution
+## 2026-05-15 - Use coarse product availability before stage dependency resolution
 
 Decision:
 The first workflow planner validates only coarse upstream ProductType
 availability: every consumed ProductType must be produced by at least one earlier
-resolved stage. It does not choose the exact upstream product instance or exact
-producer stage.
+resolved stage. The planner itself does not choose the exact upstream product
+instance or producer stage.
 
 Reason:
 This catches obviously invalid workflows without introducing premature job,
-product-instance, selector, or fan-out semantics. Exact dependency resolution can
-be implemented after the planner, storage, and job-expansion boundaries are more
-stable.
+product-instance, selector, or fan-out semantics into the planner. Stage-level
+dependency resolution belongs in a separate workflow layer; product-instance
+wiring remains future work.
+
+Status:
+Accepted; refined by the TASK-007 dependency-resolution policy decisions.
+
+## 2026-05-15 - Keep dependency resolution separate from workflow contract planning
+
+Decision:
+Stage-level dependency resolution is implemented as a separate workflow layer in
+`molsemble.workflow.dependencies`, using `WorkflowPlan` as input. The workflow
+planner remains responsible for stage identity, backend-operation compatibility,
+effective product contracts, and coarse upstream ProductType availability.
+
+Reason:
+Separating dependency resolution prevents `build_workflow_plan(...)` and
+`ResolvedStage` from becoming a premature execution/DAG engine. It keeps the
+planner focused on contract resolution while allowing later explicit selectors,
+job expansion, and product-instance wiring to build on a distinct dependency
+plan.
+
+Status:
+Accepted.
+
+## 2026-05-15 - Use explicit dependency-resolution policies
+
+Decision:
+Stage-level product dependency inference uses an explicit
+`DependencyResolutionMode`. `STRICT` mode infers a dependency only when exactly
+one earlier stage produces the consumed ProductType. `PIPELINE` mode treats the
+canonical stage list as a linear refinement pipeline and selects the latest
+earlier producer.
+
+Reason:
+Stage order and dependency edges are related but not identical. A silent
+latest-producer rule is convenient for simple linear workflows, but it can hide
+mistakes in branching workflows. Making the policy explicit keeps strict DAG-like
+validation available while still supporting ergonomic pipeline-style alpha
+workflows.
+
+Status:
+Accepted.
+
+## 2026-05-15 - Preserve candidate producers in stage dependencies
+
+Decision:
+`StageDependency` records store the selected producer stage and all candidate
+producer stages that were available for the consumed ProductType.
+
+Reason:
+Pipeline/latest-producer resolution is a policy choice. Recording candidates
+keeps that choice inspectable and preserves useful diagnostics for future
+planning, logging, and user-facing validation reports.
+
+Status:
+Accepted.
+
+## 2026-05-15 - Treat product contracts as semantic sets with canonical order
+
+Decision:
+Explicit stage `consumes` and `produces` contracts are compared to backend
+operation contracts as semantic sets, not tuple-order-sensitive sequences.
+Duplicate explicit product entries are invalid. Effective product contracts in
+`ResolvedStage` are normalized to the registered backend operation's declared
+order.
+
+Reason:
+Product contract order in user configuration should not carry semantic meaning,
+but downstream planning benefits from deterministic order. Backend-operation
+order provides the canonical order while still accepting user configs that list
+the same product types in a different order.
 
 Status:
 Accepted.

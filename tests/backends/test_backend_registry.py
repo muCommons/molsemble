@@ -124,3 +124,22 @@ def test_registry_rejects_stage_without_backend() -> None:
 
     with pytest.raises(BackendRegistryError, match='does not declare a backend'):
         registry.validate_stage(_stage(backend=None))
+
+
+def test_registry_accepts_explicit_product_contracts_in_different_order() -> None:
+    """Explicit product contracts should be compared as semantic sets."""
+    registry = BackendOperationRegistry((_operation(),))
+    stage = _stage(produces=(ProductType.ENERGY, ProductType.GEOMETRY))
+
+    assert registry.validate_stage(stage) is registry.require('fake', 'optimize')
+
+
+def test_registry_rejects_duplicate_explicit_product_contract_items() -> None:
+    """Explicit product contracts should not hide duplicate products."""
+    registry = BackendOperationRegistry((_operation(),))
+    stage = _stage(
+        produces=(ProductType.GEOMETRY, ProductType.GEOMETRY, ProductType.ENERGY)
+    )
+
+    with pytest.raises(BackendRegistryError, match='produces'):
+        registry.validate_stage(stage)

@@ -279,3 +279,22 @@ def test_resolved_stage_is_a_frozen_data_container() -> None:
     assert isinstance(resolved_stage, ResolvedStage)
     with pytest.raises(ValidationError):
         resolved_stage.consumes = (ProductType.ENERGY,)  # type: ignore[misc]
+
+
+def test_build_workflow_plan_normalizes_explicit_product_contract_order() -> None:
+    """Explicit product contracts should use backend-operation order in plans."""
+    optimize_stage = _optimize_stage(
+        produces=(
+            ProductType.RAW_OUTPUT_BUNDLE,
+            ProductType.ENERGY,
+            ProductType.GEOMETRY,
+        ),
+    )
+
+    plan = build_workflow_plan(
+        _workflow(),
+        (_generate_stage(), optimize_stage),
+        create_fake_backend_registry(),
+    )
+
+    assert plan.stages[1].produces == FAKE_OPTIMIZE.produces

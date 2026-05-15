@@ -2,7 +2,7 @@
 
 ## Current phase
 
-TASK-006 workflow planning skeleton completed and code-reviewed. Current private
+TASK-007 stage dependency resolution policies completed and code-reviewed. Current private
 pre-alpha workflow is chat-led direct-to-`dev`: accepted task patches may be
 committed directly to `dev` as atomic task commits or amended before the next
 task starts.
@@ -40,8 +40,11 @@ Accepted design areas:
   validation;
 - declarative fake backend operation contracts without execution behavior;
 - in-memory workflow planning with backend-resolved stages;
-- coarse upstream ProductType availability validation before exact dependency
-  resolution.
+- coarse upstream ProductType availability validation before stage-level and
+  product-instance dependency resolution;
+- stage-level dependency resolution with explicit strict and pipeline policies;
+- order-insensitive explicit product-contract validation with effective-contract
+  normalization to backend-operation order.
 
 ## Implementation state
 
@@ -129,20 +132,35 @@ TASK-006 adds the first workflow planning skeleton:
 - coarse upstream ProductType availability validation;
 - workflow planner and import-isolation tests.
 
+TASK-007 adds stage-level dependency resolution policies:
+
+- `src/molsemble/workflow/dependencies.py`;
+- `DependencyResolutionMode` with `STRICT` and `PIPELINE` policies;
+- behavior-light immutable `StageDependency` records;
+- immutable `WorkflowDependencyPlan` records;
+- `resolve_stage_dependencies(...)` for resolving stage-level ProductType
+  dependencies from a `WorkflowPlan`;
+- strict dependency inference when exactly one earlier producer exists;
+- pipeline/latest-earlier-producer inference with candidate producer recording;
+- missing-producer and ambiguous-producer validation;
+- order-insensitive explicit stage product-contract validation;
+- effective product-contract normalization to backend-operation order;
+- dependency-resolution, product-contract, and import-isolation tests.
+
 The package still has no chemistry workflow execution. It does not implement
 executable fake backend behavior, RDKit backend, ORCA backend, real CLI behavior,
 job expansion, attempt directories, artifact/product registration during
-execution, restart/resume policy, exact dependency/producer selection, or
-exports.
+execution, restart/resume policy, explicit dependency selectors, exact
+product-instance dependency resolution, or exports.
 
-Validation results for TASK-006 in the assistant environment:
+Validation results for TASK-007 in the assistant environment:
 
 ```bash
 PYTHONPATH=src python -m pytest -q
 PYTHONPATH=src python -m compileall -q src tests
 ```
 
-These commands passed with `98 passed` and successful bytecode compilation.
+These commands passed with `113 passed` and successful bytecode compilation.
 `python -m ruff check src tests` could not be run in the assistant container
 because Ruff was not installed there. `python -m pip check` reported an unrelated
 global MoviePy/Pillow conflict in the assistant container. Run the full standard
@@ -150,20 +168,21 @@ validation locally before release-oriented work.
 
 ## Current focus
 
-TASK-006 is complete and accepted for the current direct-to-`dev` private
-pre-alpha workflow. The next step is to select and specify TASK-007. The likely
+TASK-007 is complete and accepted for the current direct-to-`dev` private
+pre-alpha workflow. The next step is to select and specify TASK-008. The likely
 next foundation task is an execution-plan or job-expansion skeleton using
-`WorkflowPlan`, unless a smaller workflow-planner cleanup task is selected
-first.
+`WorkflowPlan` and `WorkflowDependencyPlan`, unless explicit dependency-selector
+syntax or a smaller workflow-planner cleanup task is selected first.
 
 ## Next planned work
 
-1. Commit or amend the completed TASK-006 changes on `dev` if not already done.
-2. Choose TASK-007, likely the first execution-plan or job-expansion foundation.
+1. Commit or amend the completed TASK-007 changes on `dev` if not already done.
+2. Choose TASK-008, likely the first execution-plan or job-expansion foundation,
+   or a focused explicit dependency-selector design task.
 
 ## Known blockers
 
-None for TASK-006 workflow-planner review.
+None for TASK-007 dependency-resolution review.
 
 ## Important alpha requirements
 
@@ -186,6 +205,9 @@ None for TASK-006 workflow-planner review.
 - Importing `molsemble.workflow.planner` may import backend contract/registry
   classes, but must not import runtime-heavy backend implementations, config,
   storage, YAML, RDKit, or ORCA-specific modules.
+- Importing `molsemble.workflow.dependencies` may import workflow planner models,
+  but must not import runtime-heavy backend implementations, config, storage,
+  YAML, RDKit, or ORCA-specific modules.
 - Importing `molsemble.storage` may import Pydantic-backed core/storage records,
   but must not import PyYAML, `molsemble.config`, RDKit, or backend modules.
 - Importing `molsemble.backends` may import backend contract and registry code,
@@ -199,6 +221,9 @@ None for TASK-006 workflow-planner review.
 - `BackendOperationRegistry.validate_stage(...)` validates known
   backend/operation/kind consistency and explicit product-contract consistency;
   it is not a workflow planner.
+- Explicit stage product contracts are compared as semantic sets; duplicate
+  explicit product entries are invalid and effective contracts are normalized to
+  backend-operation order.
 - Fake backend operations currently declare capabilities only; fake execution,
   failure simulation, and restart tests remain future work.
 - `build_workflow_plan(...)` creates an in-memory resolved plan and must not
@@ -207,8 +232,15 @@ None for TASK-006 workflow-planner review.
   StageRecord, matched BackendOperation, and effective ProductType contracts.
 - `StageRecord.index` defines canonical top-level stage order, not a full
   dependency graph.
-- Current workflow planning checks only coarse upstream ProductType availability;
-  exact producer selection and fan-out dependency resolution remain future work.
+- `resolve_stage_dependencies(...)` resolves stage-level dependencies from a
+  `WorkflowPlan` but does not resolve exact product instances.
+- `DependencyResolutionMode.STRICT` requires exactly one earlier producer for a
+  consumed ProductType.
+- `DependencyResolutionMode.PIPELINE` treats canonical stage order as a linear
+  refinement pipeline, selects the latest earlier producer, and records all
+  candidate producer stages for inspection.
+- Explicit YAML dependency selectors and fan-out/product-selector semantics
+  remain future work.
 - `RunStore` is a storage facade for one run directory, not a workflow runner.
 - `run_id` identifies one concrete run directory/execution instance and is
   separate from local `workflow_id`.

@@ -139,19 +139,35 @@ class BackendOperationRegistry:
                 f'{operation.operation_key} StageKind '
                 f'{operation.stage_kind.value!r}'
             )
-        if stage.consumes and stage.consumes != operation.consumes:
+        if stage.consumes and not _same_product_contract(
+            stage.consumes,
+            operation.consumes,
+        ):
             raise BackendRegistryError(
                 f'stage {stage.stage_id} consumes {stage.consumes!r} do not '
                 f'match {operation.operation_key} consumes '
                 f'{operation.consumes!r}'
             )
-        if stage.produces and stage.produces != operation.produces:
+        if stage.produces and not _same_product_contract(
+            stage.produces,
+            operation.produces,
+        ):
             raise BackendRegistryError(
                 f'stage {stage.stage_id} produces {stage.produces!r} do not '
                 f'match {operation.operation_key} produces '
                 f'{operation.produces!r}'
             )
         return operation
+
+
+def _same_product_contract(
+    stage_products: tuple[object, ...],
+    operation_products: tuple[object, ...],
+) -> bool:
+    """Return whether explicit stage products match operation products."""
+    if len(stage_products) != len(set(stage_products)):
+        return False
+    return set(stage_products) == set(operation_products)
 
 
 def _normalize_stage_kind(stage_kind: StageKind | str) -> StageKind:

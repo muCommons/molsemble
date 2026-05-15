@@ -12,16 +12,17 @@ project-control documents, a minimal Python package skeleton, the first
 backend-neutral core record/vocabulary layer, an initial config-loading layer,
 an initial filesystem run-storage foundation, a declarative backend-operation
 contract with fake backend capability declarations, and a first workflow-planning
-skeleton.
+and dependency-resolution foundation.
 
 No real workflow execution functionality is implemented yet. The package can
 load workflow YAML and systems CSV/TSV inputs into validated records, create/open
 basic run directories with manifests and JSONL registries, validate stage records
 against declarative backend operation contracts, and build in-memory workflow
-plans with resolved stage contracts. It does not yet generate conformers, parse
-SMILES chemically, run ORCA, expand jobs, create attempt directories, resume
-calculations, execute fake backend jobs, register backend artifacts, or export
-result tables.
+plans with resolved stage contracts, and resolve stage-level product
+dependencies with strict or pipeline policies. It does not yet generate
+conformers, parse SMILES chemically, run ORCA, expand jobs, create attempt
+directories, resume calculations, execute fake backend jobs, register backend
+artifacts, resolve exact product instances, or export result tables.
 
 ## Development Setup
 
@@ -36,7 +37,7 @@ Validation commands for the current core/config layers should run through the
 same Python environment used for installation:
 
 ```bash
-python -c "import molsemble; import molsemble.core; import molsemble.config; import molsemble.storage; import molsemble.workflow; import molsemble.backends; import molsemble.workflow.planner"
+python -c "import molsemble; import molsemble.core; import molsemble.config; import molsemble.storage; import molsemble.workflow; import molsemble.backends; import molsemble.workflow.planner; import molsemble.workflow.dependencies"
 python -m pytest
 python -m ruff check src tests
 python -m pip check
@@ -91,7 +92,9 @@ name, operation name, StageKind, consumed/produced product types, setting-name
 categories, expected artifacts, and JSON-compatible metadata. The in-memory
 `BackendOperationRegistry` registers these contracts, supports lookup/filtering,
 and can validate that a `StageRecord` refers to a known backend operation with a
-matching StageKind and explicit product contract.
+matching StageKind and explicit product contract. Explicit product contracts
+are treated as semantic sets, while effective contracts are normalized to the
+backend operation's declared order.
 
 The fake backend currently provides declarations only:
 `fake.generate_conformers`, `fake.optimize`, and `fake.single_point`. It does not
@@ -110,9 +113,18 @@ ProductTypes.
 The planner canonicalizes stage order by `StageRecord.index`, validates stage
 identity and index consistency, checks backend-operation compatibility, fills
 omitted stage product contracts from backend operation declarations, and performs
-a coarse upstream ProductType availability check. It does not yet expand jobs,
-select exact producer product instances, create attempts, mutate `RunStore`, or
-execute backends.
+a coarse upstream ProductType availability check.
+
+The current package also includes `molsemble.workflow.dependencies`, which
+resolves stage-level product dependencies from a `WorkflowPlan`. `STRICT` mode
+requires each consumed ProductType to have exactly one earlier producer.
+`PIPELINE` mode treats the ordered stage list as a linear refinement pipeline and
+selects the latest earlier producer while preserving all candidate producer
+stages for inspection.
+
+The workflow layer does not yet expand jobs, resolve exact product instances,
+create attempts, mutate `RunStore`, execute backends, or provide explicit YAML
+input-selector syntax.
 
 ## First Alpha Scope
 

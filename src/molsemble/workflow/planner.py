@@ -110,13 +110,26 @@ def _resolve_stage(
             f'stage {stage.stage_id} cannot be resolved: {exc}'
         ) from exc
 
-    consumes = stage.consumes if stage.consumes else operation.consumes
-    produces = stage.produces if stage.produces else operation.produces
+    consumes = _effective_product_contract(stage.consumes, operation.consumes)
+    produces = _effective_product_contract(stage.produces, operation.produces)
     return ResolvedStage(
         stage=stage,
         operation=operation,
         consumes=consumes,
         produces=produces,
+    )
+
+
+def _effective_product_contract(
+    stage_products: tuple[ProductType, ...],
+    operation_products: tuple[ProductType, ...],
+) -> tuple[ProductType, ...]:
+    """Return effective products normalized to backend-operation order."""
+    if not stage_products:
+        return operation_products
+    stage_product_set = set(stage_products)
+    return tuple(
+        product for product in operation_products if product in stage_product_set
     )
 
 
