@@ -8,6 +8,8 @@ from molsemble.backends import (
     BackendOperation,
     BackendOperationRegistry,
     BackendRegistryError,
+    OutputMultiplicity,
+    ProductOutputSpec,
 )
 from molsemble.core.models import StageRecord
 from molsemble.core.products import ProductScope, ProductType
@@ -22,7 +24,18 @@ def _operation() -> BackendOperation:
         stage_kind=StageKind.GEOMETRY_OPTIMIZATION,
         target_scope=ProductScope.CONFORMER,
         consumes=(ProductType.GEOMETRY,),
-        produces=(ProductType.GEOMETRY, ProductType.ENERGY),
+        outputs=(
+            ProductOutputSpec(
+                product_type=ProductType.GEOMETRY,
+                scope=ProductScope.CONFORMER,
+                multiplicity=OutputMultiplicity.ONE,
+            ),
+            ProductOutputSpec(
+                product_type=ProductType.ENERGY,
+                scope=ProductScope.CONFORMER,
+                multiplicity=OutputMultiplicity.ONE,
+            ),
+        ),
     )
 
 

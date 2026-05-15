@@ -307,17 +307,21 @@ The `backends/` package defines backend operation contracts and built-in backend
 Implemented responsibilities:
 
 - `BackendOperation` declares backend name, backend-local operation name,
-  StageKind, target scope for one logical job, consumed product types, produced
-  product types, required settings, fingerprint-relevant settings,
+  StageKind, target scope for one logical job, consumed product types, product
+  output specs, required settings, fingerprint-relevant settings,
   execution-only settings, expected artifacts, and JSON-compatible metadata;
 - `BackendOperationRegistry` registers operation contracts, rejects duplicate
   backend/operation keys, supports lookup and StageKind filtering, and validates
   `StageRecord` backend/operation/kind/product-contract consistency;
+- backend operation output specs declare produced ProductType, output
+  ProductScope, and OutputMultiplicity;
 - explicit stage product contracts are compared as semantic sets and effective
   contracts are normalized to backend-operation order;
-- the fake backend declares three capability contracts with target scopes:
-  `fake.generate_conformers` targets systems, while `fake.optimize` and
-  `fake.single_point` target conformers.
+- the fake backend declares three capability contracts with target scopes and
+  product-output specs: `fake.generate_conformers` targets systems and produces
+  one-or-more conformer-level geometries, while `fake.optimize` and
+  `fake.single_point` target conformers and produce conformer/job-scoped
+  outputs.
 
 Planned responsibilities:
 
@@ -326,8 +330,7 @@ Planned responsibilities:
 - RDKit operation declarations and implementation;
 - ORCA operation declarations and implementation;
 - backend status/error mapping;
-- product/artifact creation during execution;
-- product-output scope and multiplicity mapping.
+- product/artifact creation during execution.
 
 Alpha built-in backend groups:
 

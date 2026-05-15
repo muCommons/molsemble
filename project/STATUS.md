@@ -2,7 +2,7 @@
 
 ## Current phase
 
-TASK-008 backend operation target-scope contract completed and code-reviewed.
+TASK-009 backend operation product-output contract completed and code-reviewed.
 Current private pre-alpha workflow is chat-led direct-to-`dev`: accepted task patches may be
 committed directly to `dev` as atomic task commits or amended before the next
 task starts.
@@ -45,7 +45,8 @@ Accepted design areas:
 - stage-level dependency resolution with explicit strict and pipeline policies;
 - order-insensitive explicit product-contract validation with effective-contract
   normalization to backend-operation order;
-- required backend-operation target-scope declarations before job expansion.
+- required backend-operation target-scope declarations before job expansion;
+- backend-operation product-output specs with output scope and multiplicity.
 
 ## Implementation state
 
@@ -157,21 +158,32 @@ TASK-008 adds backend operation target-scope declarations:
   conformer-targeted;
 - target-scope validation and fake/planner regression tests.
 
+TASK-009 adds backend operation product-output declarations:
+
+- `ProductOutputSpec` records with product type, output scope, and output
+  multiplicity;
+- `OutputMultiplicity` vocabulary with `one` and `one_or_more`;
+- `BackendOperation.outputs` as the canonical output contract;
+- `BackendOperation.produces` as a derived ProductType tuple for stage planning
+  and registry compatibility;
+- fake backend output scopes and multiplicities for conformer generation,
+  optimization, and single-point operations;
+- output-spec validation and registry/planner compatibility tests.
+
 The package still has no chemistry workflow execution. It does not implement
 executable fake backend behavior, RDKit backend, ORCA backend, real CLI behavior,
 job expansion, attempt directories, artifact/product registration during
 execution, restart/resume policy, explicit dependency selectors, exact
-product-instance dependency resolution, product-output scope mapping, or
-exports.
+product-instance dependency resolution, or exports.
 
-Validation results for TASK-008 in the assistant environment:
+Validation results for TASK-009 in the assistant environment:
 
 ```bash
 PYTHONPATH=src python -m pytest -q
 PYTHONPATH=src python -m compileall -q src tests
 ```
 
-These commands passed with `115 passed` and successful bytecode compilation.
+These commands passed with `120 passed` and successful bytecode compilation.
 `python -m ruff check src tests` could not be run in the assistant container
 because Ruff was not installed there. `python -m pip check` reported an unrelated
 global MoviePy/Pillow conflict in the assistant container. Run the full standard
@@ -179,21 +191,21 @@ validation locally before release-oriented work.
 
 ## Current focus
 
-TASK-008 is complete and accepted for the current direct-to-`dev` private
-pre-alpha workflow. The next step is to select and specify TASK-009. The likely
-next foundation task is a small execution/job-expansion precondition layer, such
-as target-source inventory or a limited execution-plan skeleton, unless output
-product-scope mapping is selected first.
+TASK-009 is complete and accepted for the current direct-to-`dev` private
+pre-alpha workflow. The next step is to select and specify TASK-010. The likely
+next foundation task is target-source inventory or a limited execution-plan
+skeleton, now that operation target scopes and product output specs are
+declared.
 
 ## Next planned work
 
-1. Commit or amend the completed TASK-008 changes on `dev` if not already done.
-2. Choose TASK-009, likely a small execution/job-expansion precondition layer,
-   or a focused output product-scope mapping task.
+1. Commit or amend the completed TASK-009 changes on `dev` if not already done.
+2. Choose TASK-010, likely target-source inventory or a limited execution-plan
+   skeleton.
 
 ## Known blockers
 
-None for TASK-008 target-scope contract review.
+None for TASK-009 product-output contract review.
 
 ## Important alpha requirements
 
@@ -231,14 +243,20 @@ None for TASK-008 target-scope contract review.
   policy.
 - `BackendOperation.target_scope` is required and declares the record/object
   scope targeted by one future logical job.
+- `BackendOperation.outputs` is the canonical product-output contract; each
+  `ProductOutputSpec` declares ProductType, output ProductScope, and
+  `OutputMultiplicity`.
+- `BackendOperation.produces` is derived from output specs and exists for
+  StageRecord compatibility and stage-level planning.
 - `BackendOperationRegistry.validate_stage(...)` validates known
   backend/operation/kind consistency and explicit product-contract consistency;
   it is not a workflow planner.
 - Explicit stage product contracts are compared as semantic sets; duplicate
   explicit product entries are invalid and effective contracts are normalized to
   backend-operation order.
-- Fake backend operations currently declare capabilities and target scopes only;
-  fake execution, failure simulation, and restart tests remain future work.
+- Fake backend operations currently declare capabilities, target scopes, and
+  product-output specs only; fake execution, failure simulation, and restart
+  tests remain future work.
 - `build_workflow_plan(...)` creates an in-memory resolved plan and must not
   mutate storage, create jobs or attempts, or execute backends.
 - `ResolvedStage` is a behavior-light data container that stores the original

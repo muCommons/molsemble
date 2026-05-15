@@ -200,22 +200,29 @@ Alpha uses `single_point_calculation` for ORCA SP-style electronic-structure cal
 
 A BackendOperation contract is declarative. It records capability information
 such as backend name, backend-local operation name, StageKind, logical job
-target scope, consumed and produced Product types, expected Artifact types, and
-setting-name categories. It is not an executor and should not create files, run
-programs, expand jobs, or decide global workflow policy.
+target scope, consumed Product types, product output specs, expected Artifact
+types, and setting-name categories. It is not an executor and should not create
+files, run programs, expand jobs, or decide global workflow policy.
 
 `target_scope` is required on a BackendOperation and uses the shared
 `ProductScope` vocabulary. It describes the scope of the record/object targeted
 by one future logical job of that operation. Target scope belongs to the backend
 operation contract rather than to StageKind globally: for example, fake conformer
 generation targets systems, while fake optimization and fake single-point
-calculation target conformers. Output product scopes and dynamic product
-multiplicity remain separate future design questions.
+calculation target conformers.
+
+Product outputs are declared by `ProductOutputSpec` records. Each output spec
+contains a `ProductType`, output `ProductScope`, and `OutputMultiplicity`. The
+initial multiplicity vocabulary is deliberately small: `one` and `one_or_more`.
+`BackendOperation.outputs` is the canonical product-output contract, while
+`BackendOperation.produces` is only a derived ProductType tuple used for
+StageRecord compatibility and stage-level planning.
 
 A backend operation registry may validate that a StageRecord refers to a known
 backend operation with a matching StageKind. If a stage explicitly declares
 `consumes` or `produces`, those product contracts must agree with the registered
-operation. Explicit product contracts are semantic sets: user order does not
+operation. Stage-level `produces` values are compared to the ProductType view
+derived from backend output specs. Explicit product contracts are semantic sets: user order does not
 carry meaning, duplicate entries are invalid, and effective contracts are
 normalized to the registered backend operation's declared order. Empty stage
 product tuples may be used as an omitted contract at this layer. The workflow

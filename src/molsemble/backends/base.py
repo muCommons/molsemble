@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from enum import StrEnum
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -10,6 +11,33 @@ from molsemble.core.ids import validate_id
 from molsemble.core.models import JsonObject, validate_json_object
 from molsemble.core.products import ArtifactType, ProductScope, ProductType
 from molsemble.workflow.stage_kinds import StageKind
+
+
+class OutputMultiplicity(StrEnum):
+    """Multiplicity of products declared by backend operations."""
+
+    ONE = 'one'
+    ONE_OR_MORE = 'one_or_more'
+
+
+class ProductOutputSpec(BaseModel):
+    """Declarative product output produced by a backend operation.
+
+    Args:
+        product_type: Semantic type of the produced product.
+        scope: Scope at which produced products apply.
+        multiplicity: Expected number of products per logical job.
+    """
+
+    model_config = ConfigDict(
+        frozen=True,
+        extra='forbid',
+        use_enum_values=False,
+    )
+
+    product_type: ProductType
+    scope: ProductScope
+    multiplicity: OutputMultiplicity
 
 
 class BackendOperation(BaseModel):
@@ -21,7 +49,7 @@ class BackendOperation(BaseModel):
         stage_kind: Abstract workflow StageKind implemented by the operation.
         target_scope: Scope of the record/object targeted by one logical job.
         consumes: Product types consumed by the operation.
-        produces: Product types produced by the operation.
+        outputs: Products produced by the operation.
         required_settings: Settings that must be present before execution.
         fingerprint_settings: Settings that affect operation/job identity.
         execution_settings: Settings that affect execution logistics only.
@@ -40,7 +68,7 @@ class BackendOperation(BaseModel):
     stage_kind: StageKind
     target_scope: ProductScope
     consumes: tuple[ProductType, ...] = ()
-    produces: tuple[ProductType, ...] = Field(min_length=1)
+    outputs: tuple[ProductOutputSpec, ...] = Field(min_length=1)
     required_settings: tuple[str, ...] = ()
     fingerprint_settings: tuple[str, ...] = ()
     execution_settings: tuple[str, ...] = ()
@@ -55,6 +83,15 @@ class BackendOperation(BaseModel):
             Dot-separated backend operation key.
         """
         return f'{self.backend}.{self.operation}'
+
+    @property
+    def produces(self) -> tuple[ProductType, ...]:
+        """Return produced product types in backend-output order.
+
+        Returns:
+            Product types declared by ``outputs``.
+        """
+        return tuple(output.product_type for output in self.outputs)
 
     @field_validator('backend', 'operation', mode='after')
     @classmethod
@@ -80,12 +117,7 @@ class BackendOperation(BaseModel):
         _reject_duplicates(values, field_name=info.field_name)
         return values
 
-    @field_validator(
-        'consumes',
-        'produces',
-        'expected_artifacts',
-        mode='after',
-    )
+    @field_validator('consumes', 'expected_artifacts', mode='after')
     @classmethod
     def _validate_unique_vocab_items(
         cls,
@@ -95,6 +127,17 @@ class BackendOperation(BaseModel):
         """Validate vocabulary tuples do not repeat values."""
         serialized_values = tuple(str(value) for value in values)
         _reject_duplicates(serialized_values, field_name=info.field_name)
+        return values
+
+    @field_validator('outputs', mode='after')
+    @classmethod
+    def _validate_unique_output_product_types(
+        cls,
+        values: tuple[ProductOutputSpec, ...],
+    ) -> tuple[ProductOutputSpec, ...]:
+        """Validate operation outputs do not repeat product types."""
+        product_types = tuple(str(output.product_type) for output in values)
+        _reject_duplicates(product_types, field_name='outputs product_type')
         return values
 
     @field_validator('metadata', mode='after')
@@ -120,4 +163,8 @@ def _reject_duplicates(values: tuple[str, ...], *, field_name: str) -> None:
         raise ValueError(f'duplicate {field_name} values: {joined_values}')
 
 
-__all__ = ['BackendOperation']
+__all__ = [
+    'BackendOperation',
+    'OutputMultiplicity',
+    'ProductOutputSpec',
+]

@@ -5,7 +5,12 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from molsemble.backends import BackendOperation, BackendOperationRegistry
+from molsemble.backends import (
+    BackendOperation,
+    BackendOperationRegistry,
+    OutputMultiplicity,
+    ProductOutputSpec,
+)
 from molsemble.backends.fake import (
     FAKE_GENERATE_CONFORMERS,
     FAKE_OPTIMIZE,
@@ -257,7 +262,13 @@ def test_build_workflow_plan_checks_effective_consumes() -> None:
         stage_kind=StageKind.SINGLE_POINT_CALCULATION,
         target_scope=ProductScope.CONFORMER,
         consumes=(ProductType.ENERGY,),
-        produces=(ProductType.RAW_OUTPUT_BUNDLE,),
+        outputs=(
+            ProductOutputSpec(
+                product_type=ProductType.RAW_OUTPUT_BUNDLE,
+                scope=ProductScope.JOB,
+                multiplicity=OutputMultiplicity.ONE,
+            ),
+        ),
     )
     registry = BackendOperationRegistry((FAKE_GENERATE_CONFORMERS, operation))
     stage = _stage(

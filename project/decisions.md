@@ -697,3 +697,25 @@ stage kind at a different granularity.
 
 Status:
 Accepted.
+
+## 2026-05-15 - Use product output specs as the canonical operation output contract
+
+Decision:
+`BackendOperation.outputs` is the canonical declaration of products produced by
+an operation. Each output is a `ProductOutputSpec` with ProductType, output
+ProductScope, and `OutputMultiplicity`. `BackendOperation.produces` is a derived
+ProductType tuple retained for StageRecord compatibility and stage-level
+planning.
+
+Reason:
+Future product registration must know not only which ProductTypes an operation
+can create, but also the scope and expected multiplicity of those outputs. A
+system-targeted conformer-generation job can produce one-or-more conformer-level
+geometry products, while conformer-targeted optimization and single-point jobs
+produce one conformer-level scientific product and job-level raw output bundles.
+Keeping outputs as the canonical contract avoids drift between separate
+`produces` and output-scope declarations while preserving the simpler ProductType
+view needed by existing planning code.
+
+Status:
+Accepted.

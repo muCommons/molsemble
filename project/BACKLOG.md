@@ -58,7 +58,7 @@ Remaining Phase 3/storage work:
 - Copying or preserving original input files.
 - Restart/reuse policy integration with the future workflow layer.
 
-### Phase 4 - Backend operation contract and fake backend - partially completed in TASK-005 and TASK-008
+### Phase 4 - Backend operation contract and fake backend - partially completed in TASK-005, TASK-008, and TASK-009
 
 Completed in TASK-005:
 
@@ -78,6 +78,15 @@ Completed in TASK-008:
 - Fake conformer generation declared as system-targeted.
 - Fake optimization and single-point calculation declared as conformer-targeted.
 
+Completed in TASK-009:
+
+- `ProductOutputSpec` records for backend operation outputs.
+- `OutputMultiplicity` vocabulary with `one` and `one_or_more`.
+- `BackendOperation.outputs` as the canonical product-output contract.
+- `BackendOperation.produces` as a derived ProductType view for stage planning.
+- Fake backend output scopes and multiplicities for conformer generation,
+  optimization, and single-point operations.
+
 Remaining Phase 4/backend-contract work:
 
 - Executable fake conformer generation.
@@ -85,8 +94,6 @@ Remaining Phase 4/backend-contract work:
 - Executable fake property calculation.
 - Fake failure/partial-success behavior.
 - Backend status/error mapping during execution.
-- Product-output scope and multiplicity declarations, if needed before product
-  registration.
 
 ### Phase 5 - Workflow planner, executor, and restart/reuse logic - partially completed in TASK-006 and TASK-007
 

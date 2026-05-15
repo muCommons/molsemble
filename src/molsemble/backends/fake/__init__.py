@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
-from molsemble.backends.base import BackendOperation
+from molsemble.backends.base import (
+    BackendOperation,
+    OutputMultiplicity,
+    ProductOutputSpec,
+)
 from molsemble.backends.registry import BackendOperationRegistry
 from molsemble.core.products import ArtifactType, ProductScope, ProductType
 from molsemble.workflow.stage_kinds import StageKind
@@ -15,7 +19,18 @@ FAKE_GENERATE_CONFORMERS = BackendOperation(
     stage_kind=StageKind.CONFORMER_GENERATION,
     target_scope=ProductScope.SYSTEM,
     consumes=(),
-    produces=(ProductType.GEOMETRY, ProductType.GENERATION_SUMMARY),
+    outputs=(
+        ProductOutputSpec(
+            product_type=ProductType.GEOMETRY,
+            scope=ProductScope.CONFORMER,
+            multiplicity=OutputMultiplicity.ONE_OR_MORE,
+        ),
+        ProductOutputSpec(
+            product_type=ProductType.GENERATION_SUMMARY,
+            scope=ProductScope.SYSTEM,
+            multiplicity=OutputMultiplicity.ONE,
+        ),
+    ),
     expected_artifacts=(ArtifactType.GEOMETRY_FILE, ArtifactType.JSON_RECORD),
 )
 FAKE_OPTIMIZE = BackendOperation(
@@ -24,10 +39,22 @@ FAKE_OPTIMIZE = BackendOperation(
     stage_kind=StageKind.GEOMETRY_OPTIMIZATION,
     target_scope=ProductScope.CONFORMER,
     consumes=(ProductType.GEOMETRY,),
-    produces=(
-        ProductType.GEOMETRY,
-        ProductType.ENERGY,
-        ProductType.RAW_OUTPUT_BUNDLE,
+    outputs=(
+        ProductOutputSpec(
+            product_type=ProductType.GEOMETRY,
+            scope=ProductScope.CONFORMER,
+            multiplicity=OutputMultiplicity.ONE,
+        ),
+        ProductOutputSpec(
+            product_type=ProductType.ENERGY,
+            scope=ProductScope.CONFORMER,
+            multiplicity=OutputMultiplicity.ONE,
+        ),
+        ProductOutputSpec(
+            product_type=ProductType.RAW_OUTPUT_BUNDLE,
+            scope=ProductScope.JOB,
+            multiplicity=OutputMultiplicity.ONE,
+        ),
     ),
     expected_artifacts=(
         ArtifactType.INPUT_FILE,
@@ -42,7 +69,18 @@ FAKE_SINGLE_POINT = BackendOperation(
     stage_kind=StageKind.SINGLE_POINT_CALCULATION,
     target_scope=ProductScope.CONFORMER,
     consumes=(ProductType.GEOMETRY,),
-    produces=(ProductType.ENERGY, ProductType.RAW_OUTPUT_BUNDLE),
+    outputs=(
+        ProductOutputSpec(
+            product_type=ProductType.ENERGY,
+            scope=ProductScope.CONFORMER,
+            multiplicity=OutputMultiplicity.ONE,
+        ),
+        ProductOutputSpec(
+            product_type=ProductType.RAW_OUTPUT_BUNDLE,
+            scope=ProductScope.JOB,
+            multiplicity=OutputMultiplicity.ONE,
+        ),
+    ),
     expected_artifacts=(
         ArtifactType.INPUT_FILE,
         ArtifactType.OUTPUT_FILE,

@@ -11,15 +11,17 @@ molsemble is currently pre-alpha and design-controlled. This repository contains
 project-control documents, a minimal Python package skeleton, the first
 backend-neutral core record/vocabulary layer, an initial config-loading layer,
 an initial filesystem run-storage foundation, a declarative backend-operation
-contract with fake backend capability and target-scope declarations, and a first
-workflow-planning and dependency-resolution foundation.
+contract with fake backend capability, target-scope declarations, and
+product-output declarations, plus a first workflow-planning and
+dependency-resolution foundation.
 
 No real workflow execution functionality is implemented yet. The package can
 load workflow YAML and systems CSV/TSV inputs into validated records, create/open
 basic run directories with manifests and JSONL registries, validate stage records
 against declarative backend operation contracts, declare logical operation
-target scopes, build in-memory workflow plans with resolved stage contracts, and
-resolve stage-level product dependencies with strict or pipeline policies. It
+target scopes and product-output scopes/multiplicities, build in-memory
+workflow plans with resolved stage contracts, and resolve stage-level product
+dependencies with strict or pipeline policies. It
 does not yet generate conformers, parse SMILES chemically, run ORCA, expand
 jobs, create attempt directories, resume calculations, execute fake backend
 jobs, expand operation target scopes into jobs, register backend artifacts,
@@ -89,9 +91,11 @@ small: `conformer_generation`, `geometry_optimization`, and
 `single_point_calculation`.
 
 `BackendOperation` is a declarative operation contract: it records the backend
-name, operation name, StageKind, logical job target scope, consumed/produced
-product types, setting-name categories, expected artifacts, and JSON-compatible
-metadata. The in-memory
+name, operation name, StageKind, logical job target scope, consumed product
+types, product output specs, setting-name categories, expected artifacts, and
+JSON-compatible metadata. Product outputs are declared with `ProductOutputSpec`
+using product type, product scope, and `OutputMultiplicity`; `produces` is a
+derived product-type view over those output specs. The in-memory
 `BackendOperationRegistry` registers these contracts, supports lookup/filtering,
 and can validate that a `StageRecord` refers to a known backend operation with a
 matching StageKind and explicit product contract. Explicit product contracts
@@ -102,8 +106,12 @@ by one future logical job.
 
 The fake backend currently provides declarations only:
 `fake.generate_conformers` targeting systems, plus `fake.optimize` and
-`fake.single_point` targeting conformers. It does not yet execute fake jobs,
-create products/artifacts, simulate failures, or test restart behavior.
+`fake.single_point` targeting conformers. These declarations include output
+product scopes and multiplicities, including one-or-more conformer-level
+geometry products for conformer generation and one job-level raw output bundle
+for fake optimization/single-point operations. The fake backend does not yet
+execute fake jobs, create products/artifacts, simulate failures, or test restart
+behavior.
 
 ## Implemented Workflow Planning Foundation
 

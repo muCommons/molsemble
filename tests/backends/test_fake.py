@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from molsemble.backends import OutputMultiplicity
 from molsemble.backends.fake import (
     FAKE_BACKEND_NAME,
     FAKE_GENERATE_CONFORMERS,
@@ -48,6 +49,35 @@ def test_fake_operations_declare_product_contracts() -> None:
         ProductType.RAW_OUTPUT_BUNDLE,
     )
     assert ArtifactType.ENERGY_FILE in FAKE_SINGLE_POINT.expected_artifacts
+
+
+def test_fake_operations_declare_output_scopes_and_multiplicities() -> None:
+    """Fake operation outputs should declare scope and multiplicity."""
+    generate_geometry = FAKE_GENERATE_CONFORMERS.outputs[0]
+    generate_summary = FAKE_GENERATE_CONFORMERS.outputs[1]
+    optimize_geometry = FAKE_OPTIMIZE.outputs[0]
+    optimize_energy = FAKE_OPTIMIZE.outputs[1]
+    optimize_raw_output = FAKE_OPTIMIZE.outputs[2]
+    single_point_energy = FAKE_SINGLE_POINT.outputs[0]
+    single_point_raw_output = FAKE_SINGLE_POINT.outputs[1]
+
+    assert generate_geometry.product_type is ProductType.GEOMETRY
+    assert generate_geometry.scope is ProductScope.CONFORMER
+    assert generate_geometry.multiplicity is OutputMultiplicity.ONE_OR_MORE
+    assert generate_summary.scope is ProductScope.SYSTEM
+    assert generate_summary.multiplicity is OutputMultiplicity.ONE
+
+    assert optimize_geometry.scope is ProductScope.CONFORMER
+    assert optimize_geometry.multiplicity is OutputMultiplicity.ONE
+    assert optimize_energy.scope is ProductScope.CONFORMER
+    assert optimize_energy.multiplicity is OutputMultiplicity.ONE
+    assert optimize_raw_output.scope is ProductScope.JOB
+    assert optimize_raw_output.multiplicity is OutputMultiplicity.ONE
+
+    assert single_point_energy.scope is ProductScope.CONFORMER
+    assert single_point_energy.multiplicity is OutputMultiplicity.ONE
+    assert single_point_raw_output.scope is ProductScope.JOB
+    assert single_point_raw_output.multiplicity is OutputMultiplicity.ONE
 
 
 def test_fake_backend_registry_validates_fake_stages() -> None:
