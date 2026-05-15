@@ -2,7 +2,8 @@
 
 ## Current phase
 
-TASK-009 backend operation product-output contract completed and code-reviewed.
+TASK-010 execution traversal architecture refinement completed as a docs-only
+architecture/planning task after TASK-009.
 Current private pre-alpha workflow is chat-led direct-to-`dev`: accepted task patches may be
 committed directly to `dev` as atomic task commits or amended before the next
 task starts.
@@ -46,7 +47,14 @@ Accepted design areas:
 - order-insensitive explicit product-contract validation with effective-contract
   normalization to backend-operation order;
 - required backend-operation target-scope declarations before job expansion;
-- backend-operation product-output specs with output scope and multiplicity.
+- backend-operation product-output specs with output scope and multiplicity;
+- separation of workflow dependency semantics, job readiness, and scheduler
+  traversal policy;
+- stage-barrier traversal as the first alpha traversal policy to implement;
+- system-major traversal as a planned compatible traversal policy for end-alpha
+  stretch or early post-alpha work;
+- local-per-system conformer enumeration with globally unambiguous registry
+  identities.
 
 ## Implementation state
 
@@ -170,13 +178,20 @@ TASK-009 adds backend operation product-output declarations:
   optimization, and single-point operations;
 - output-spec validation and registry/planner compatibility tests.
 
+TASK-010 is a docs-only architecture/planning refinement. It records that
+workflow dependency semantics, target/job readiness, and scheduler traversal are
+separate concerns; alpha may implement `stage_barrier` traversal first while the
+architecture remains compatible with later `system_major` traversal. It also
+records that conformer enumeration is conceptually local to each system while
+registry identities remain globally unambiguous within a run.
+
 The package still has no chemistry workflow execution. It does not implement
 executable fake backend behavior, RDKit backend, ORCA backend, real CLI behavior,
 job expansion, attempt directories, artifact/product registration during
 execution, restart/resume policy, explicit dependency selectors, exact
 product-instance dependency resolution, or exports.
 
-Validation results for TASK-009 in the assistant environment:
+Validation results for TASK-010 in the assistant environment:
 
 ```bash
 PYTHONPATH=src python -m pytest -q
@@ -191,21 +206,21 @@ validation locally before release-oriented work.
 
 ## Current focus
 
-TASK-009 is complete and accepted for the current direct-to-`dev` private
-pre-alpha workflow. The next step is to select and specify TASK-010. The likely
-next foundation task is target-source inventory or a limited execution-plan
-skeleton, now that operation target scopes and product output specs are
-declared.
+TASK-010 is complete and accepted for the current direct-to-`dev` private
+pre-alpha workflow. The next implementation task should start the traversal-neutral
+execution-target catalog rather than an executor.
 
 ## Next planned work
 
-1. Commit or amend the completed TASK-009 changes on `dev` if not already done.
-2. Choose TASK-010, likely target-source inventory or a limited execution-plan
-   skeleton.
+1. Commit or amend the completed TASK-010 docs-only architecture refinement on
+   `dev` if not already done.
+2. Start TASK-011 as a code task for a traversal-neutral target catalog over
+   entries, systems, and conformers, with grouping queries by scope, entry, and
+   system.
 
 ## Known blockers
 
-None for TASK-009 product-output contract review.
+None for TASK-010 architecture refinement.
 
 ## Important alpha requirements
 
@@ -231,6 +246,11 @@ None for TASK-009 product-output contract review.
 - Importing `molsemble.workflow.dependencies` may import workflow planner models,
   but must not import runtime-heavy backend implementations, config, storage,
   YAML, RDKit, or ORCA-specific modules.
+- Future `molsemble.workflow.targets`, `molsemble.workflow.readiness`, and
+  `molsemble.workflow.traversal` modules should remain traversal/execution
+  planning helpers and must not import runtime-heavy backend implementations,
+  config, storage, YAML, RDKit, or ORCA-specific modules unless a later task
+  explicitly changes that boundary.
 - Importing `molsemble.storage` may import Pydantic-backed core/storage records,
   but must not import PyYAML, `molsemble.config`, RDKit, or backend modules.
 - Importing `molsemble.backends` may import backend contract and registry code,
@@ -270,6 +290,16 @@ None for TASK-009 product-output contract review.
 - `DependencyResolutionMode.PIPELINE` treats canonical stage order as a linear
   refinement pipeline, selects the latest earlier producer, and records all
   candidate producer stages for inspection.
+- Stage order, stage-level dependency resolution, target/job readiness, and
+  scheduler traversal policy are separate concerns.
+- The first alpha executor may implement only `stage_barrier` traversal, but
+  scheduler traversal must remain a policy over ready work, not a storage,
+  backend-contract, or product-identity assumption.
+- `system_major` traversal is planned as an end-alpha stretch or early
+  post-alpha-compatible execution policy.
+- Conformer enumeration is conceptually local per system, but registry
+  conformer IDs and job target IDs must remain globally unambiguous within a
+  run. Path-local conformer names and remote job-name slugs are not identity.
 - Explicit YAML dependency selectors and fan-out/product-selector semantics
   remain future work.
 - `RunStore` is a storage facade for one run directory, not a workflow runner.

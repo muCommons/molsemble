@@ -53,6 +53,9 @@ src/molsemble/
     planner.py
     workflow.py      # later, if a dedicated workflow-service module is needed
     dependencies.py
+    targets.py       # later: traversal-neutral target catalog
+    readiness.py     # later: target/product-aware job readiness/frontier
+    traversal.py     # later: scheduler traversal policies over ready work
     executor.py      # later
     reuse.py         # later
 
@@ -250,10 +253,13 @@ Implemented responsibilities:
 
 Planned responsibilities:
 
+- traversal-neutral target catalog over entries, systems, and conformers;
 - explicit dependency-selector syntax;
 - product-instance dependency resolution;
-- create execution plans;
-- expand stages over systems/conformers;
+- target-aware job readiness/frontier calculation;
+- create execution plans for currently available targets;
+- expand stages over systems/conformers without hardcoding one traversal order;
+- scheduler traversal policies over ready work;
 - decide reuse/invalidation;
 - coordinate execution;
 - propagate statuses and blocking behavior.
@@ -265,7 +271,14 @@ implementations. The dependency-resolution module may depend on workflow planner
 models, but not on backend runtime implementations, config, storage, YAML, RDKit,
 or ORCA-specific modules.
 
-Alpha execution can use stage-barrier execution. Advanced scheduling is post-alpha.
+Alpha execution may initially implement only `stage_barrier` traversal, where
+ready jobs are completed stage by stage across the available dataset. This is a
+first implemented policy, not an architectural identity of the workflow engine.
+The executor architecture must separate readiness from traversal policy so a
+`system_major` policy can later advance one system through as much of the
+workflow as possible without changing backend contracts, storage identity, or
+product records. Entry-major traversal is deferred unless entry-level execution
+semantics become necessary.
 
 ## 7. Storage layer
 
@@ -284,7 +297,8 @@ Implemented responsibilities:
 
 Planned responsibilities not yet implemented:
 
-- nested entry/system/conformer/job/attempt directory layout;
+- nested entry/system/conformer/job/attempt directory layout with path-local
+  labels that remain separate from registry identity;
 - local job/attempt manifests;
 - artifact and product registration semantics;
 - incomplete/interrupted attempt-state recording;
@@ -299,6 +313,12 @@ run and add attempts for retried jobs rather than silently creating a new run.
 Backends should not invent global paths. They should receive an attempt context and write only in controlled directories unless explicit scratch handling is added.
 
 Alpha assumes a single writer for a run directory. A concurrency/locking mechanism is not part of the alpha architecture unless a later design decision adds it.
+
+Nested storage paths may use human-readable local labels such as
+`entries/<entry>/systems/<system>/conformers/conf_0004/`, but record identity
+must remain registry-driven and globally unambiguous within a run. Remote server
+or scratch job names may similarly combine entry, system, conformer, and stage
+context into safe slugs; those slugs are not authoritative identity.
 
 ## 8. Backend layer
 
@@ -518,6 +538,10 @@ Architecture v0.1 is acceptable if it can support:
 
 - CSV + SMILES -> RDKit conformers -> ORCA opt -> ORCA SP/Molden -> export;
 - one optimized geometry feeding multiple ORCA SP stages;
+- initial stage-barrier traversal without making stage-barrier traversal a
+  storage or backend-contract assumption;
+- later system-major traversal by changing scheduler policy rather than backend,
+  storage, or product identity contracts;
 - Ctrl+C/interrupted run followed by safe resume;
 - failed ORCA job rerun creating `attempt_002`;
 - changed ORCA method invalidating affected products;

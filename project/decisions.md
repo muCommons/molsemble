@@ -719,3 +719,58 @@ view needed by existing planning code.
 
 Status:
 Accepted.
+
+## 2026-05-15 - Separate workflow dependencies, readiness, and traversal
+
+Decision:
+Workflow dependency semantics, target/job readiness, and scheduler traversal are
+separate architectural concepts. Stage order and stage-level dependencies define
+what may depend on what. Readiness determines whether a specific stage-target
+pair can run with currently available inputs. Traversal policy chooses among
+ready jobs.
+
+Reason:
+A stage list and dependency plan should not force one executor traversal order.
+The same workflow semantics should support stage-barrier execution for simple
+alpha validation and later system-major execution for more user-friendly partial
+progress without changing backend contracts, storage identity, or product
+records.
+
+Status:
+Accepted.
+
+## 2026-05-15 - Implement stage-barrier first but preserve system-major compatibility
+
+Decision:
+The first alpha executor may implement only `stage_barrier` traversal. A
+`system_major` traversal policy is planned as an end-alpha stretch task or an
+early post-alpha execution-polish task. Entry-major traversal remains deferred
+until entry-level execution semantics justify it.
+
+Reason:
+Stage-barrier traversal is simpler to implement, validate, and debug for the
+first fake/RDKit/ORCA execution path. System-major traversal is still important
+for molecular workflows and remote job organization, so target catalogs,
+readiness, job identity, storage layout, and restart/reuse logic must not bake in
+stage-barrier assumptions.
+
+Status:
+Accepted.
+
+## 2026-05-15 - Keep conformer enumeration local but registry identity global
+
+Decision:
+Conformer enumeration is conceptually local to each System. Human-readable path
+segments and remote job-name slugs may use local labels such as `conf_0004`
+combined with entry/system context. Registry identities, job target IDs, and
+product provenance must remain globally unambiguous within a run. Paths and
+slugs are not identity.
+
+Reason:
+Local conformer numbering is natural for chemistry and for remote job names, but
+global JSONL registries and `JobRecord.target_id` need unambiguous identifiers.
+Using globally unique registry IDs while allowing local path labels preserves
+both usability and safe provenance.
+
+Status:
+Accepted.

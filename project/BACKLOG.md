@@ -95,7 +95,7 @@ Remaining Phase 4/backend-contract work:
 - Fake failure/partial-success behavior.
 - Backend status/error mapping during execution.
 
-### Phase 5 - Workflow planner, executor, and restart/reuse logic - partially completed in TASK-006 and TASK-007
+### Phase 5 - Workflow planner, executor, traversal, and restart/reuse logic - partially completed in TASK-006, TASK-007, and TASK-010
 
 Completed in TASK-006:
 
@@ -122,16 +122,44 @@ Completed in TASK-007:
 - Order-insensitive explicit stage product-contract comparison.
 - Effective product-contract normalization to backend-operation order.
 
-Remaining Phase 5/workflow execution work:
+Completed in TASK-010:
+
+- Accepted separation of workflow dependency semantics, job readiness, and
+  scheduler traversal policy.
+- Accepted `stage_barrier` as the first alpha traversal policy to implement.
+- Planned `system_major` as a compatible traversal policy for end-alpha stretch
+  or early post-alpha work.
+- Deferred entry-major traversal until entry-level execution semantics justify
+  it.
+- Accepted local-per-system conformer enumeration with globally unambiguous
+  registry identities.
+- Refined Phase 5 task sequence so target catalogs, readiness, and traversal
+  policy are explicit before executor implementation.
+
+Remaining Phase 5/workflow execution work, in preferred order:
+
+1. Traversal-neutral target catalog over entries, systems, and conformers, with
+   grouping queries by scope, entry, and system.
+2. Product-instance availability lookup for target-aware planning and job
+   readiness.
+3. Job readiness/frontier model for currently runnable stage-target pairs.
+4. Initial job expansion for currently available targets.
+5. Storage-backed job registration and deterministic job/path naming.
+6. Attempt context, attempt manifests, and attempt directory creation.
+7. Executable fake conformer generation, optimization, and single-point
+   operations.
+8. Product and artifact registration from fake attempts.
+9. Executor loop with `stage_barrier` traversal as the first implemented policy.
+10. Restart/reuse/invalidation foundation independent of traversal policy.
+11. Fake failure and partial-success resume tests.
+12. `system_major` traversal policy as an end-alpha stretch task or first
+    execution-polish task after alpha.
+
+Remaining additional workflow semantics:
 
 - Explicit stage-reference or product-selector semantics, if needed.
-- Product-instance dependency resolution.
-- Stage expansion over systems/conformers.
-- Execution plan generation.
-- Stage-barrier executor.
-- Strict reuse/invalidation checks.
-- Attempt creation and retry behavior.
-- Fan-out workflows.
+- Exact product-instance dependency resolution for branching/fan-out workflows.
+- Fan-out workflow examples and tests.
 - Ctrl+C/interruption-safe resume semantics.
 
 ### Phase 6 - Internal import/export/report operations

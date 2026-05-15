@@ -75,6 +75,14 @@ One conformer may have multiple geometry products, for example:
 
 The conformer identity persists across the workflow. Geometry is a Product, not a mutation of the Conformer.
 
+Conformer enumeration is conceptually local to the parent System. Human-facing
+path segments may use local labels such as `conf_0004` under one system, and
+remote-server job names may combine parent context such as
+`entry_000001__system_000002__conf_0004`. Registry identities must still remain
+globally unambiguous: `ConformerRecord.conformer_id`, `JobRecord.target_id`, and
+product provenance should not depend on path-local names alone. Paths and remote
+job-name slugs are locations or labels, not identity.
+
 ### Job and Attempt
 
 A Job is the logical execution/restart unit.
@@ -164,6 +172,22 @@ products.
 
 Explicit YAML dependency selectors, product-instance dependency resolution, and
 fan-out selector semantics remain future work.
+
+Workflow dependency semantics, job readiness, and scheduler traversal are
+separate concepts. Workflow dependency semantics describe which stages and
+ProductTypes can depend on one another. Job readiness asks whether a specific
+stage can run on a specific target with the required input products currently
+available. Scheduler traversal chooses which ready work to run next. Changing the
+traversal policy must not change product identity, backend-operation contracts,
+or restart/reuse validity.
+
+The first alpha may implement only a simple stage-barrier traversal policy:
+finish ready work for one stage across the available dataset before moving to
+the next stage. The architecture must nevertheless remain compatible with a
+system-major traversal policy, where one system is advanced through as much of
+the workflow as possible before moving to another system. Entry-major traversal
+is deferred until entry-level execution semantics are needed, because System is
+the cleaner computational unit for the alpha chemistry workflow.
 
 ## 4. StageKind / Backend / BackendOperation
 
@@ -458,6 +482,8 @@ The workflow engine owns:
 - global workflow planning;
 - stage ordering and product dependencies;
 - backend capability validation through operation registries;
+- target-aware job readiness;
+- scheduler traversal policy over ready work;
 - restart/reuse/invalidation policy;
 - provenance indexing;
 - downstream blocking;

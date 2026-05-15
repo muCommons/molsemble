@@ -30,6 +30,11 @@ molsemble is:
 - a CLI and Python tool for reproducible computational chemistry pipelines;
 - a system for running explicit stage-based workflows over Entries, Systems, Conformers, Jobs, Products, and Artifacts.
 
+Workflow execution should separate dependency semantics, target/job readiness,
+and scheduler traversal. The first alpha may implement stage-by-stage traversal
+first, but the architecture should remain compatible with system-major traversal
+without changing backend, storage, or product identity contracts.
+
 
 Current pre-alpha implementation includes the project-control layer, package
 skeleton, backend-neutral core records, structural config loading, an initial
@@ -76,7 +81,9 @@ The first alpha supports:
 - filesystem run directories with manifests and registries;
 - restart/resume after interruption or partial failure;
 - basic structured export of energies, geometries/artifact references, statuses, and provenance;
-- a fake backend for architecture and workflow-engine tests.
+- a fake backend for architecture and workflow-engine tests;
+- initial stage-barrier traversal with architecture compatible with later
+  system-major traversal.
 
 The first alpha excludes:
 
